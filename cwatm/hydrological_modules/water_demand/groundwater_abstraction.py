@@ -110,20 +110,6 @@ class waterdemand_groundwater(object):
         Called after using_reservoir_command_areas is set.
         """
 
-        # groundwater abstraction fraction per sector: 1 without limitAbstraction, maps otherwise
-        if self.var.sectorSourceAbstractionFractions:
-
-            if not self.var.limitAbstraction:
-                self.var.gwAbstractionFraction_Domestic = 1 + globals.inZero.copy()
-                self.var.gwAbstractionFraction_Livestock = 1 + globals.inZero.copy()
-                self.var.gwAbstractionFraction_Industry = 1 + globals.inZero.copy()
-                self.var.gwAbstractionFraction_Irrigation = 1 + globals.inZero.copy()
-            else:
-                self.var.gwAbstractionFraction_Domestic = loadmap('gwAbstractionFraction_Domestic')
-                self.var.gwAbstractionFraction_Livestock = loadmap('gwAbstractionFraction_Livestock')
-                self.var.gwAbstractionFraction_Industry = loadmap('gwAbstractionFraction_Industry')
-                self.var.gwAbstractionFraction_Irrigation = loadmap('gwAbstractionFraction_Irrigation')
-
         # groundwater abstraction fraction for irrigation in reservoir command areas after the 15th of each month
         # (read once here, used every day in dynamic)
         if self.var.sectorSourceAbstractionFractions and 'commandAreasRelaxGwAbstraction' in binding and self.var.using_reservoir_command_areas:

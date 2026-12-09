@@ -14,6 +14,7 @@ from cwatm.management_modules import globals
 
 from cwatm.management_modules.globals import dateVar, option
 from cwatm.management_modules.data_handling import returnBool, binding, loadmap, divideValues, checkOption
+from cwatm.hydrological_modules.water_demand.water_supply import waterdemand_supply
 from cwatm.hydrological_modules.water_demand.domestic import waterdemand_domestic
 from cwatm.hydrological_modules.water_demand.industry import waterdemand_industry
 from cwatm.hydrological_modules.water_demand.livestock import waterdemand_livestock
@@ -240,6 +241,7 @@ class water_demand:
         self.var = model.var
         self.model = model
 
+        self.water_supply = waterdemand_supply(model)
         self.domestic = waterdemand_domestic(model)
         self.industry = waterdemand_industry(model)
         self.livestock = waterdemand_livestock(model)
@@ -296,7 +298,6 @@ class water_demand:
             self.var.limitAbstraction = checkOption('limitAbstraction')
 
             if self.var.includeIndusDomesDemand:  # all demands are taken into account
-
                 self.domestic.initial()
                 self.industry.initial()
                 self.livestock.initial()
@@ -321,10 +322,20 @@ class water_demand:
             # Sectors: Domestic, Industry, Livestock, Irrigation
             # Otherwise, one can distinguish only between surface and groundwater, irrigation and non-irrigation
 
+            
+            self.var.using_lift_areas = False
+            if 'using_lift_areas' in option:
+                if checkOption('using_lift_areas'):
+                    self.var.using_lift_areas = True
+
             if 'sectorSourceAbstractionFractions' in option:
                 if checkOption('sectorSourceAbstractionFractions'):
                     #print('Sector- and source-specific abstraction fractions are activated (water_demand.py)')
                     self.var.sectorSourceAbstractionFractions = True
+                    self.water_supply.initial()
+                elif  self.var.using_lift_areas and not self.var.activate_irrigation_agents:
+                    print_cwatm_warning("using_lift_areas = True but sectorSourceAbstractionFractions = False: "
+                                        "the lift fractions are 0, the lift areas take no water")
 
             # surface water fractions per sector, command areas and canals, lift areas, swAbstractionFraction
             self.surfacewater.initial()
@@ -398,6 +409,10 @@ class water_demand:
 
             # Fix year of water demand on predefined year
             wd_date = globals.dateVar['currDate']
+            if self.var.sectorSourceAbstractionFractions:
+                if globals.dateVar['newMonth']:
+                    self.water_supply.dynamic(wd_date)
+
             if self.var.waterdemandFixed:
                 wd_date = wd_date.replace(day=1)
                 wd_date = wd_date.replace(year=self.var.waterdemandFixedYear)

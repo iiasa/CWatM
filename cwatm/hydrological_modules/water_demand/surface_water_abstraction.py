@@ -182,36 +182,7 @@ class waterdemand_surfacewater(object):
         lift areas and the surface water share swAbstractionFraction.
         Called after sectorSourceAbstractionFractions is set, before groundwater.initial.
         """
-
-        # surface water abstraction fractions per sector and source
-        if self.var.sectorSourceAbstractionFractions:
-            self.var.swAbstractionFraction_Channel_Domestic = loadmap('swAbstractionFraction_Channel_Domestic')
-            self.var.swAbstractionFraction_Channel_Livestock = loadmap('swAbstractionFraction_Channel_Livestock')
-            self.var.swAbstractionFraction_Channel_Industry = loadmap('swAbstractionFraction_Channel_Industry')
-            self.var.swAbstractionFraction_Channel_Irrigation = loadmap('swAbstractionFraction_Channel_Irrigation')
-
-            self.var.swAbstractionFraction_Lake_Domestic = loadmap('swAbstractionFraction_Lake_Domestic')
-            self.var.swAbstractionFraction_Lake_Livestock = loadmap('swAbstractionFraction_Lake_Livestock')
-            self.var.swAbstractionFraction_Lake_Industry = loadmap('swAbstractionFraction_Lake_Industry')
-            self.var.swAbstractionFraction_Lake_Irrigation = loadmap('swAbstractionFraction_Lake_Irrigation')
-
-            self.var.swAbstractionFraction_Res_Domestic = loadmap('swAbstractionFraction_Res_Domestic')
-            self.var.swAbstractionFraction_Res_Livestock = loadmap('swAbstractionFraction_Res_Livestock')
-            self.var.swAbstractionFraction_Res_Industry = loadmap('swAbstractionFraction_Res_Industry')
-            self.var.swAbstractionFraction_Res_Irrigation = loadmap('swAbstractionFraction_Res_Irrigation')
-
-            if self.var.includeDesal:
-                self.var.othAbstractionFraction_Desal_Domestic = loadmap('othAbstractionFraction_Desal_Domestic')
-                self.var.othAbstractionFraction_Desal_Livestock = loadmap('othAbstractionFraction_Desal_Livestock')
-                self.var.othAbstractionFraction_Desal_Industry = loadmap('othAbstractionFraction_Desal_Industry')
-                self.var.othAbstractionFraction_Desal_Irrigation = loadmap('othAbstractionFraction_Desal_Irrigation')
-
-            if self.var.includeWastewater:
-                self.var.wwtAbstractionFraction_Res_Domestic = loadmap('wwtAbstractionFraction_Res_Domestic')
-                self.var.wwtAbstractionFraction_Res_Livestock = loadmap('wwtAbstractionFraction_Res_Livestock')
-                self.var.wwtAbstractionFraction_Res_Industry = loadmap('wwtAbstractionFraction_Res_Industry')
-                self.var.wwtAbstractionFraction_Res_Irrigation = loadmap('wwtAbstractionFraction_Res_Irrigation')
-
+            
         self.var.using_reservoir_command_areas = False
         self.var.using_reservoir_command_areas = checkOption('using_reservoir_command_areas', True)
 
@@ -327,27 +298,11 @@ class waterdemand_surfacewater(object):
                     self.var.canals_wwt > 0, npareatotal(self.var.cellArea, self.var.canals_wwt), 0)
                 self.var.canalsArea_wwtC = np.compress(self.var.compress_LR, self.var.canalsArea_wwt)
 
-        set_zero(self.var, ['swAbstractionFraction_Lift_Domestic', 'swAbstractionFraction_Lift_Livestock',
-                            'swAbstractionFraction_Lift_Industry', 'swAbstractionFraction_Lift_Irrigation'])
-
-        self.var.using_lift_areas = False
-        if 'using_lift_areas' in option:
-            if checkOption('using_lift_areas'):
-
-                self.var.using_lift_areas = True
-                self.var.lift_command_areas = loadmap('lift_areas').astype(int)
-                # index for the area functions per lift area (results only used where lift area > 0)
-                self.var.lift_command_areasIndex = AreaIndex(self.var.lift_command_areas)
-
-                if self.var.sectorSourceAbstractionFractions:
-                    self.var.swAbstractionFraction_Lift_Domestic = loadmap('swAbstractionFraction_Lift_Domestic')
-                    self.var.swAbstractionFraction_Lift_Livestock = loadmap('swAbstractionFraction_Lift_Livestock')
-                    self.var.swAbstractionFraction_Lift_Industry = loadmap('swAbstractionFraction_Lift_Industry')
-                    self.var.swAbstractionFraction_Lift_Irrigation = loadmap('swAbstractionFraction_Lift_Irrigation')
-                elif not self.var.activate_irrigation_agents:
-                    print_cwatm_warning("using_lift_areas = True but sectorSourceAbstractionFractions = False: "
-                                        "the lift fractions are 0, the lift areas take no water")
-
+        if self.var.using_lift_areas:
+            self.var.lift_command_areas = loadmap('lift_areas').astype(int)
+            # index for the area functions per lift area (results only used where lift area > 0)
+            self.var.lift_command_areasIndex = AreaIndex(self.var.lift_command_areas)
+            
         # -------------------------------------------
         # partitioningGroundSurfaceAbstraction
         # partitioning abstraction sources: groundwater and surface water

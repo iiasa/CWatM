@@ -1878,8 +1878,8 @@ def readmeteodata(name, date, value='None', addZeros=False, zeros=0.0, mapsscale
 
 
 
-def readnetcdf2(namebinding, date, useDaily='daily', value='None', addZeros=False, cut=True, 
-                zeros=0.0, meteo=False, usefilename=False, compress=True):
+def readnetcdf2(namebinding, date, useDaily='daily', value='None', select='nearest', addZeros=False, cut=True, 
+                zeros=0.0, meteo=False, usefilename=False, compress=True, return_date=False):
     """
     Generic NetCDF data reader with flexible temporal and spatial options.
     
@@ -1974,15 +1974,19 @@ def readnetcdf2(namebinding, date, useDaily='daily', value='None', addZeros=Fals
 
             if nctime.calendar in ['noleap', '365_day']:
                 dateVar['leapYear'] = 1
-                idx = date2indexNew(date, nctime, calendar=nctime.calendar, select='nearest', name = name)
+                idx = date2indexNew(date, nctime, calendar=nctime.calendar, select=select, name = name)
             elif nctime.calendar in ['360_day']:
                 dateVar['leapYear'] = 2
-                idx = date2indexNew(date, nctime, calendar=nctime.calendar, select='nearest', name = name)
+                idx = date2indexNew(date, nctime, calendar=nctime.calendar, select=select, name = name)
             else:
                 #idx = date2index(date, nctime, calendar=nctime.calendar, select='exact')
-                idx = date2indexNew(date, nctime, calendar=nctime.calendar, select='nearest', name = name)
+                idx = date2indexNew(date, nctime, calendar=nctime.calendar, select=select, name = name)
 
             if meteo: inputcounter[value] = idx
+
+    netcdf_date = None
+    if return_date:
+        netcdf_date = num2date(nctime[idx], units=nctime.units, calendar=getattr(nctime, 'calendar', 'standard'))
 
     # store the name and the date when the file is read the first time (files read only later in the run too,
     # e.g. monthly water demand)
@@ -2034,6 +2038,10 @@ def readnetcdf2(namebinding, date, useDaily='daily', value='None', addZeros=Fals
     mapC = compressArray(mapnp, name=filename)
     if Flags['check']:
         checkmap(value, filename, mapnp)
+
+    if return_date:
+        return mapC, netcdf_date
+
     return mapC
 
 
