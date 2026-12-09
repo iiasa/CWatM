@@ -166,6 +166,7 @@ DEMAND = {'Domestic': 'domesticDemand', 'Livestock': 'livestockDemand', 'Industr
 # (float addition is not associative, a common order would change the last bit)
 ORDER_UNMET = ('Desal', 'Channel', 'wwt', 'Lift', 'Lake', 'Res', 'GW')                # unmet_<sector>
 ORDER_WITHDRAWAL_TOTAL = ('Desal', 'Channel', 'wwt', 'Lift', 'Lake', 'Res', 'GW')     # act_nonIrr/act_irrWithdrawal
+# To consider - Desal and wwt should not be included in SW, maybe OthWater or alternative water (AW) - DF 9/12/2026
 ORDER_WITHDRAWAL_SW = ('Desal', 'Channel', 'Lift', 'wwt', 'Lake', 'Res')              # act_irrWithdrawalSW
 ORDER_WITHDRAWAL_SECTOR = ('Channel', 'Lift', 'Desal', 'wwt', 'Lake', 'Res', 'GW')    # act_dom/liv/indWithdrawal
 
