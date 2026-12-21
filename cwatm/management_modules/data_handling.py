@@ -1760,7 +1760,8 @@ def readmeteodata(name, date, value='None', addZeros=False, zeros=0.0, mapsscale
     zeros : float, optional
         Value to use when addZeros=True. Default is 0.0.
     mapsscale : bool, optional
-        If True, apply scaling factors and offsets. Default is True.
+        True: map has the resolution of the mask map (cut from its own coordinates, compressed).
+        False: map has the coarser meteo resolution (cut with cutmapFine, downscaled in readmeteo). Default is True.
     extendback : bool, optional
         If True, extend data backward in time if needed. Default is False.
     
@@ -1807,7 +1808,14 @@ def readmeteodata(name, date, value='None', addZeros=False, zeros=0.0, mapsscale
     turn_latitude = meteofiles[name][flagmeteo[name]][7]
 
     if cutcheck:
-        loc = [cutmapFine[2],cutmapFine[3],cutmapFine[0], cutmapFine[1]]
+        if mapsscale:
+            # map at the mask resolution (e.g. global 5 min ET maps with 30 min meteo): cut from its own coordinates
+            if filename not in meteocuts:
+                cut0, cut1, cut2, cut3 = mapattrNetCDF(filename)
+                meteocuts[filename] = [cut2, cut3, cut0, cut1]
+            loc = meteocuts[filename]
+        else:
+            loc = [cutmapFine[2],cutmapFine[3],cutmapFine[0], cutmapFine[1]]
     else:
         loc = [0,meteofiles[name][flagmeteo[name]][8], 0, meteofiles[name][flagmeteo[name]][9]]
 

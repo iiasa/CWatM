@@ -34,6 +34,12 @@ Stay tuned for the next announcements!
 Major Updates
 =============
 
+November 2026
+------------
+- added new routing c++ t6.dll which has parallel routing
+- restructured waterdemand into several submodules
+- restructured lake_reservoirs into several submodules and moved it in hydrological_modules/routing_reservoirs
+- restructured groundwater_modflow into several submodules and moved reading/writing into management_modules
 
 October 2026
 ------------
@@ -107,75 +113,280 @@ June 2024
 Publication using CWatM
 =======================
 
+    **2027**
+
+130. Suresh, K., Tang, T., Van Vliet, M.T.H., Bierkens, M.F.P., Strokal, M., Leclère, D., Havlík, P., Chang, J., & Wada, Y. (2027). An integrated modeling framework to assess nutrient loadings into lakes and their drivers: a case study of Lake Victoria Basin. Environmental Modelling & Software 209 107276. 10.1016/j.envsoft.2026.107276.
+
     **2026**
 
-#. Mohammadnezhad, M., Rezaee, A., & Smilovic, M. (2026). Multi-timescale streamflow projections in human-regulated basins of southwest Iran using CWatM and explainable machine learning. Journal of Hydrology: Regional Studies, 66, 103534. doi:https://doi.org/10.1016/j.ejrh.2026.103534
-#. Huo, F., Li, Y., and Li, Z. (2026) Emerging global freshwater challenges unveiled through observation-constrained projections, Earth Syst. Dynam., 17, 291–302, https://doi.org/10.5194/esd-17-291-2026, 2026. 
-#. Shrestha, R.R., Cannon, A.J. (2026).Storylines of summer streamflow droughts in western Canadian watersheds: historical attribution and future projections. npj Nat. Hazards 3, 41 (2026). https://doi.org/10.1038/s44304-026-00204-9
-#. Sun, M., Tangdamrongsub, N., Sun, Y., Dong, J., Sutanudjaja, E., & Smilovic, M. (2026). Assessing and optimizing high-resolution global river streamflow estimates with triple collocation analysis. Journal of Hydrology 669 e135122. 10.1016/j.jhydrol.2026.135122.
-#. Cai, K., Li, J., Jiang, Q., Hu, L., Fu, J., Zhang, M., Li, Y., Qin, Y., & Liu, Y. (2026). Enhancing hydrological modeling in large basin with intensive human water use through hierarchical parameterization and bias-integrated calibration. Water Cycle 7 219-233. 10.1016/j.watcyc.2025.10.003.
+129. Amdar, N.M. (2026). From Data Gaps to Water Futures: Adapting Global Tools for Sustainability in Jordan’s Human–Water Systems. PhD thesis, Research Repository (Delft University of Technology). 10.4233/uuid:35eb8b4b-6148-40c6-8dea-b5a7e783e9fc.
+
+128. Bianucci, P., Sordo-Ward, Á., & Garrote, L. (2026). Enhancing Water Availability in Mediterranean Basins: A Policy-Oriented Interpretation of Management Assumptions. Water Resources Management 40 (10). 10.1007/s11269-026-04868-w.
+
+127. Bril, V.C., De Bruijn, J., De Moel, H., Sadana, T., Busker, T., Botzen, W.J.W., & Aerts, J.C.J.H. (2026). Assessing the Effectiveness of Nature‐Based Solutions and Building‐Level Flood Risk Reduction Measures: An Open‐Source Coupled Model. Water Resources Research 62 (3). 10.1029/2025wr041436.
+
+126. Cai, K., Li, J., Jiang, Q., Hu, L., Fu, J., Zhang, M., Li, Y., Qin, Y., & Liu, Y. (2026). Enhancing hydrological modeling in large basin with intensive human water use through hierarchical parameterization and bias-integrated calibration. Water Cycle 7 219-233. 10.1016/j.watcyc.2025.10.003.
+
+125. Chen, Z., & Zhao, T. (2026). Differentiable parameter learning of reservoir operation modules. Journal of Hydrology 667 134915. 10.1016/j.jhydrol.2026.134915.
+
+124. Gleick, P.H., Liu, J., Al-Zu’bi, A., Berhanu, B., Tang, G., & Wada, Y. (2026). Peak water: Trends in decoupling regional and global water use. Proceedings of the National Academy of Sciences 123 (47). 10.1073/pnas.2626255123.
+
+123. Huo, F., Li, Y., & Li, Z. (2026). Emerging global freshwater challenges unveiled through observation-constrained projections. Earth System Dynamics 17 (2) 291-302. 10.5194/esd-17-291-2026.
+
+122. Joseph, J., Luna Gonzalez, D., Fischer, G., Tramberend, S., & Kahil, T. (2026). Regional trade and sustainable intensification advance rice self-sufficiency in East Africa. Environmental Research Letters 21 (13) 134006. 10.1088/1748-9326/ae7b5a.
+
+121. Kim, J., Kam, J., Park, D., & Ahn, K.-H. (2026). Advancing understanding of parameterization effects in global hydrologic models through multi-model, multi-variable evaluation. Journal of Hydrology 670 135208. 10.1016/j.jhydrol.2026.135208.
+
+120. Kim, J., Jung, K., & Ahn, K. (2026). Global Terrestrial Water Storage Projections and Uncertainty Decomposition Under Multiple Warming Levels. Earth's Future 14 (7). 10.1029/2025ef007835.
+
+119. Lei, X., Lin, H., Zheng, K., & Lin, P. (2026). Process diagnostics of snowmelt runoff in global hydrological and land surface models – Part 2: Are more complex models better?. Hydrology and Earth System Sciences 30 (22) 7121-7148. 10.5194/hess-30-7121-2026.
+
+118. Ma, Q., Li, Z., Wu, Y., Zou, Y., & Ni, B. (2026). Future climate impacts on biodiversity trends in major global rivers worldwide. Ecological Frontiers 46 (3) 1134-1143. 10.1016/j.ecofro.2025.12.018.
+
+117. Mbaye, M.L., Ndiaye, A., & Coppola, E. (2026). Multi-model assessment of present and future mean and extreme river flows in major West African basins. Scientific African 32 e03374. 10.1016/j.sciaf.2026.e03374.
+
+116. Modou, N., & Cheikh, F. (2026). Assessment of the Impact of Climate Change on Current and Future Runoff in the Nanija Bolong Watershed (Kaffrine Region, Senegal). Journal of Watershed Ecology 1 (3) 10022-10022. 10.70322/jwe.2026.10022.
+
+115. Mohammadnezhad, M., Rezaee, A., & Smilovic, M. (2026). Multi-timescale streamflow projections in human-regulated basins of southwest Iran using CWatM and explainable machine learning. Journal of Hydrology: Regional Studies 66 103534. 10.1016/j.ejrh.2026.103534.
+
+114. Purnamasari, D., Van Verseveld, W., Buitink, J., Weiland, F.S., Dalmijn, B., Teuling, A.J., & Weerts, A.H. (2026). Impacts of Incorporating Anthropogenic Water Use in a High‐Resolution Spatially Distributed Hydrological Model on Simulated Basin‐Scale Discharges. Water Resources Research 62 (7). 10.1029/2025wr041581.
+
+113. Qi, W., Lu, L., Cai, Y., & Tan, Q. (2026). Discharge Simulation Evaluations of ISIMIP3a Global Hydrological Models in the Yangtze River Basin. Water 18 (17) 2076. 10.3390/w18172076.
+
+112. Reinecke, R., Akhter, T., Bäthge, A., Dietrich, R., Gnann, S., Gosling, S.N., Grogan, D., Hartmann, A., Kollet, S., Kumar, R., Lammers, R., Liu, S., Liu, Y., Moosdorf, N., Naz, B., Nazari, S., Orazulike, C., Pokhrel, Y., Schewe, J., Smilovic, M., et al. (2026). The ISIMIP groundwater sector: a framework for ensemble modeling of global change impacts on groundwater. Geoscientific Model Development 19 (1) 523-542. 10.5194/gmd-19-523-2026.
+
+111. Saley, I.A., Lawali Djibo, A., Abdou Boko, B., Sani Dan Nomao, H., Iro Ousmane, M.R., & Saidou Chaibou, A.A. (2026). Assessing the Impacts of Climate Change on the Hydroelectric Power Plant of Kandadji, Niger. Energy and Power Engineering 18 (10) 651-669. 10.4236/epe.2026.1810030.
+
+110. Seitfudem, G., Berger, M., & Boulay, A.-M. (2026). Harnessing model ensembles to assess uncertainty and provide prospective characterization factors for AWARE2.0. The International Journal of Life Cycle Assessment 31 (6). 10.1007/s11367-026-02648-7.
+
+109. Shrestha, R.R., & Cannon, A.J. (2026). Storylines of summer streamflow droughts in western Canadian watersheds: historical attribution and future projections. npj Natural Hazards 3 (1). 10.1038/s44304-026-00204-9.
+
+108. Su, Y., Gan, G., Bu, J., & Gao, Y. (2026). Evapotranspiration intensification will drive terrestrial water storage decline in the Turpan–Hami Basin. Journal of Hydrology 680 136508. 10.1016/j.jhydrol.2026.136508.
+
+107. Sun, M., Tangdamrongsub, N., Sun, Y., Dong, J., Sutanudjaja, E., & Smilovic, M. (2026). Assessing and optimizing high-resolution global river streamflow estimates with triple collocation analysis. Journal of Hydrology 669 135122. 10.1016/j.jhydrol.2026.135122.
+
+106. Sun, Q., Bassani, F., Tuninetti, M., & Bonetti, S. (2026). Uncertainties in global hydrological and climate models challenge future estimates of crop water use and sustainability. Communications Earth & Environment 7 (1). 10.1038/s43247-026-03621-w.
+
+105. Tang, T., Fridman, D., Smilovic, M., Willaarts, B., Tramberend, S., Sahu, R.K., Burek, P., & Kahil, T. (2026). Water resources modeling and applications. In: Integrated Systems Analysis of Ecosystems. Elsevier. 10.1016/b978-0-323-95592-8.00014-6.
+
+104. Teran, J.P., Chawanda, C.J., Nkwasa, A., Vanderkelen, I., Arnold, J.G., & Van Griensven, A. (2026). Integrating reservoirs and lakes in the CoSWAT global hydrological model. Geoscientific Model Development 19 (14) 6879-6907. 10.5194/gmd-19-6879-2026.
+
+103. THIAM, P.C., FAYE, C., & DIONE, P.M. (2026). Historical and prospective hydrological modeling of an ungauged watershed using a CWatM model, within a framework of climate projections : case study of the Koungheul watershed (Senegal). Environmental and Water Sciences, public Health and Territorial Intelligence Journal 10 (1) 1349-1358. 10.48421/IMIST.PRSM/EWASH-TI-V10I1.63412.
+
+102. Van Tricht, L., Zekollari, H., Huss, M., Van Tiel, M., Vanderkelen, I., Aguayo, R., Compagno, L., Thiery, W., Huybrechts, P., & Farinotti, D. (2026). Reduced Future Summer Water Availability in the Tien Shan Due To Glacier Wastage. Water Resources Research 62 (2). 10.1029/2025wr040877.
+
+101. Wang, A., Klassert, C.J.A., Karutz, R., Smilovic, M., Kahil, T., Burek, P., Zhu, Y., Zozmann, H., Klauer, B., Küblböck, K., Omann, I., Figueroa, A.J., Wada, Y., Naylor, R., & Gorelick, S.M. (2026). Drought‐Driven Water Insecurity in an Emerging Indian Megacity: A Coupled Multi‐Agent Systems Approach for Policy Evaluation. Earth's Future 14 (3). 10.1029/2025ef007976.
+
+100. Wang, J., Wang, Q.J., & Zhao, J. (2026). Improving Basin‐Wide Flood Estimation From a Global Hydrological Model Through Spatiotemporal‐Pattern‐Based Machine Learning. Journal of Flood Risk Management 19 (2). 10.1111/jfr3.70224.
+
+99. Wolkeba, F.T., Mekonnen, M.M., Moradkhani, H., & Kumar, M. (2026). Dynamic integration of GRACE-based water storage into global hydrological models using machine learning. Environmental Research: Water 2 (4) 045001. 10.1088/3033-4942/aea63c.
+
+98. Xu, Y., Long, D., Jiang, W., Cui, Y., Chen, F., Wang, J., & Wada, Y. (2026). Quantifying Human and Climatic Contributions of Large‐Scale Groundwater Recovery in the North China Plain. Water Resources Research 62 (7). 10.1029/2025wr043052.
+
+97. Yeboah, F., Owusu, A., Leh, M., Akpoti, K., Mekonnen, K., Adamseged, E.M., Odera, E., & Velpuri, N. (2026). Toward reliable water resource assessment: Correcting bias in satellite-based rainfall and model-derived discharge in Kenya’s Central Highlands. PLOS Water 5 (9) e0000623. 10.1371/journal.pwat.0000623.
 
     **2025**
 
-#. Hinton, R., Fridman, D. , Smilovic, M. , Willaarts, B.A. , Chunga, B., Banda, L., Macleod, K., Troldborg, M., & Kalin, R. (2025). Stakeholder-informed approach improves national modelling of water resources for a Sub-Saharan African basin. Journal of Hydrology: Regional Studies 60 e102574. 10.1016/j.ejrh.2025.102574.
-#. Kahil, T., Baccour, S., Joseph, J., Sahu, R., Burek, P., Ng, J. Y., Asad, S., Fridman, D., Albiac, J., Ward, F. A., and Wada, Y. (2025) Development of the global hydro-economic model (ECHO-Global version 1.0) for assessing the performance of water management options, Geosci. Model Dev., 18, 7987–8015, https://doi.org/10.5194/gmd-18-7987-2025, 2025
-#. Hanus, S., Burek, P., Smilovic, M., Seibert, J., Wada, Y., & Viviroli, D. (2025). Dependence of lowland water use on mountain runoff globally: Interannual variability and future changes at seasonal scale. Earth's Future, 13, e2025EF006407. https://doi.org/10.1029/2025EF006407
-#. Fridman, D. , Smilovic, M. , Burek, P. , Tramberend, S. , & Kahil, T. (2025). Wastewater matters: incorporating wastewater treatment and reuse into a process-based hydrological model (CWatM v1.08). Geoscientific Model Development 18 (12) 3735-3754. 10.5194/gmd-18-3735-2025.
-#. Song, Hao & Li, Bo & Li, Zhijun & Zhang, Guangxin & Lu, Xixi & Qi, Peng, (2025). Modelling water and land resources synergy and trade-off in a major grain-producing area, China, Agricultural Water Management, Elsevier, vol. 320(C). 
-#. Kim, J., & Ahn, K.-H. (2025). Understanding the influence of hydrologic parameter uncertainty on Community Water Model predictions: a diagnostic assessment through extensive ensemble simulations. Environmental Research Letters, 20(6), 064001. doi:10.1088/1748-9326/add27e
-#. Hinton, R., Fridman, D. , Smilovic, M. , Willaarts, B.A. , Chunga, B., Banda, L., Macleod, K., Troldborg, M., & Kalin, R. (2025). Stakeholder-informed approach improves national modelling of water resources for a Sub-Saharan African basin. Journal of Hydrology: Regional Studies 60 e102574. 10.1016/j.ejrh.2025.102574.
-#. Müller Schmied, H., Gosling, S.N., Garnsworthy, M., Müller, L., Telteu, C.-E., Ahmed, A.K., Andersen, L.S., Boulange, J., Burek, P. , Chang, J., Chen, H., Gudmundsson, L., Grillakis, M., Guillaumot, L., Hanasaki, N., Koutroulis, A., Kumar, R., Leng, G., Liu, J., Liu, X., et al. (2025). Graphical representation of global water models. Geoscientific Model Development 18 (8) 2409-2425. 10.5194/gmd-18-2409-2025.
-#. Zhao, F., Nie, N., Liu, Y., Yi, C., Guillaumot, L. , Wada, Y., Burek, P. , Smilovic, M. , Frieler, K., Buechner, M., Schewe, J., & Gosling, S.N. (2025). Benefits of Calibrating a Global Hydrological Model for Regional Analyses of Flood and Drought Projections: A Case Study of the Yangtze River Basin. Water Resources Research 61 (3) e2024WR037153. 10.1029/2024WR037153.
-#. Kalthof, M.W.M.L., de Bruijn, J. , de Moel, H., Kreibich, H., & Aerts, J.C.J.H. (2025). Adaptive behavior of farmers under consecutive droughts results in more vulnerable farmers: a large-scale agent-based modeling analysis in the Bhima basin, India. Natural Hazards and Earth System Sciences 25 (3) 1013-1035. 10.5194/nhess-25-1013-2025.
+96. Chen, W., Zhang, R., Liu, D., Wang, J., Cheng, Y., & Chen, J. (2025). Assessing the Impacts of Water Diversion Project on Water Resource System Sustainability. JAWRA Journal of the American Water Resources Association 61 (1). 10.1111/1752-1688.13255.
+
+95. Chen, Z., Zhao, T., Zhang, B., & Li, Y. (2025). Coupling Differentiable Modules of Reservoir Operation and Rainfall‐Runoff Processes for Streamflow Simulation. Water Resources Research 61 (12). 10.1029/2025wr041684.
+
+94. Fridman, D., Smilovic, M., Burek, P., Tramberend, S., & Kahil, T. (2025). Wastewater matters: incorporating wastewater treatment and reuse into a process-based hydrological model (CWatM v1.08). Geoscientific Model Development 18 (12) 3735-3754. 10.5194/gmd-18-3735-2025.
+
+93. Garrote, L., Sordo-Ward, A., Bianucci, P., Martin-Carrasco, F., & Iglesias, A. (2025). From global climate models to local water stress: A framework for estimating future water availability in the Mediterranean. Journal of Hydrology: Regional Studies 62 102960. 10.1016/j.ejrh.2025.102960.
+
+92. Hanus, S., Burek, P., Smilovic, M., Seibert, J., Wada, Y., & Viviroli, D. (2025). Dependence of Lowland Water Use on Mountain Runoff Globally: Interannual Variability and Future Changes at Seasonal Scale. Earth's Future 13 (10). 10.1029/2025ef006407.
+
+91. Hanus, S. (2025). From Peaks to Plains: Mountain Runoff Contributions to Global Water Availability and Use in the Past and Future. PhD thesis, Zurich Open Repository and Archive (University of Zurich). 10.5167/uzh-280166.
+
+90. He, Q., Hanasaki, N., Matsumura, A., Sutanudjaja, E.H., & Oki, T. (2025). Development of a global 5 arcmin groundwater model (H08-GMv1.0): model setup and steady-state simulation. Geoscientific Model Development 18 (23) 9653-9686. 10.5194/gmd-18-9653-2025.
+
+89. Hinton, R., Fridman, D., Smilovic, M., Willaarts, B.A., Chunga, B., Banda, L., Macleod, K., Troldborg, M., & Kalin, R. (2025). Stakeholder-informed approach improves national modelling of water resources for a Sub-Saharan African basin. Journal of Hydrology: Regional Studies 60 102574. 10.1016/j.ejrh.2025.102574.
+
+88. Huang, H., Liu, J., Guillaumot, L., Chen, A., De Graaf, I.E.M., & Chen, D. (2025). Contrasting impacts of irrigation and deforestation on Lancang-Mekong River Basin hydrology. Communications Earth & Environment 6 (1). 10.1038/s43247-025-02093-8.
+
+87. Huang, F., Jing, J., Dai, C., & Qi, P. (2025). Drought–Flood Abrupt Alternation in the Heilongjiang River Basin Under Climate Change: Spatiotemporal Patterns, Drivers, and Projections. Water 17 (23) 3436. 10.3390/w17233436.
+
+86. Janzing, J., Wanders, N., Van Tiel, M., Van Jaarsveld, B., Karger, D.N., & Brunner, M.I. (2025). Hyper-resolution large-scale hydrological modelling benefits from improved process representation in mountain regions. Hydrology and Earth System Sciences 29 (23) 7041-7071. 10.5194/hess-29-7041-2025.
+
+85. Jones, E.R., Van Beek, R., Cárdenas Belleza, G., Burek, P., Dugdale, S.J., Flörke, M., Fridman, D., Gosling, S.N., Kumar, R., Mercado-Bettin, D., Müller Schmied, H., Tan, Z., Thiery, W., Tilahun, A.B., Wanders, N., & Van Vliet, M.T.H. (2025). A multi-model assessment of global freshwater temperature and thermoelectric power supply under climate change. Environmental Research: Water 1 (2) 025002. 10.1088/3033-4942/addffa.
+
+84. Kahil, T., Baccour, S., Joseph, J., Sahu, R., Burek, P., Ng, J.Y., Asad, S., Fridman, D., Albiac, J., Ward, F.A., & Wada, Y. (2025). Development of the global hydro-economic model (ECHO-Global version 1.0) for assessing the performance of water management options. Geoscientific Model Development 18 (20) 7987-8015. 10.5194/gmd-18-7987-2025.
+
+83. Kalthof, M.W.M.L., De Bruijn, J., De Moel, H., Kreibich, H., & Aerts, J.C.J.H. (2025). Adaptive behavior of farmers under consecutive droughts results in more vulnerable farmers: a large-scale agent-based modeling analysis in the Bhima basin, India. Natural Hazards and Earth System Sciences 25 (3) 1013-1035. 10.5194/nhess-25-1013-2025.
+
+82. Kim, J., & Ahn, K.-H. (2025). Understanding the influence of hydrologic parameter uncertainty on Community Water Model predictions: a diagnostic assessment through extensive ensemble simulations. Environmental Research Letters 20 (6) 064001. 10.1088/1748-9326/add27e.
+
+81. Ma, H., Jing, J., Dai, C., Xu, Y., Qi, P., & Song, H. (2025). Spatiotemporal Dynamics of Drought–Flood Abrupt Alternations and Their Delayed Effects on Vegetation Growth in Heilongjiang River Basin. Water 17 (10) 1419. 10.3390/w17101419.
+
+80. Martin-Carrasco, F., Santillán, D., López-Gómez, D., Iglesias, A., & Garrote, L. (2025). Sediment Transport Constraints for Restoration of the Ebro Delta. Water 17 (11) 1620. 10.3390/w17111620.
+
+79. Müller Schmied, H., Gosling, S.N., Garnsworthy, M., Müller, L., Telteu, C.-E., Ahmed, A.K., Andersen, L.S., Boulange, J., Burek, P., Chang, J., Chen, H., Gudmundsson, L., Grillakis, M., Guillaumot, L., Hanasaki, N., Koutroulis, A., Kumar, R., Leng, G., Liu, J., Liu, X., et al. (2025). Graphical representation of global water models. Geoscientific Model Development 18 (8) 2409-2425. 10.5194/gmd-18-2409-2025.
+
+78. Schmidbauer, N. (2025). Modeling of lake water storage in a global physically-constrained deep learning water cycle model. PhD thesis, MPG.PuRe (Max Planck Society). https://hdl.handle.net/21.11116/0000-0012-1A2B-0
+
+77. Shrestha, R.R., Cannon, A.J., Hoffman, S., Whibley, M., & Lima, A. (2025). Benchmarking historical performance and future projections from a large-scale hydrologic model with a watershed hydrologic model. Hydrology and Earth System Sciences 29 (13) 2881-2900. 10.5194/hess-29-2881-2025.
+
+76. Solanki, H., Vegad, U., Kushwaha, A., & Mishra, V. (2025). Improving Streamflow Prediction Using Multiple Hydrological Models and Machine Learning Methods. Water Resources Research 61 (1). 10.1029/2024wr038192.
+
+75. Song, H., Li, B., Li, Z., Zhang, G., Lu, X., & Qi, P. (2025). Modelling water and land resources synergy and trade-off in a major grain-producing area, China. Agricultural Water Management 320 109880. 10.1016/j.agwat.2025.109880.
+
+74. Sánchez-Arcilla, A., Garrote, L., Gracia, V., Cáceres, I., Sánchez-Artús, X., Caiola, N., Espanya, A., Espino, M., García, M.Á., Grassa, J.M., Ibáñez, C., López, D., Mestres, M., De La Peña, J.M., Bladé, E., Pernice, U., Puértolas, L., Santillan, D., Zemah-Shamir, S., & Iglesias, A. (2025). Trade-offs and synergies in river-coastal restoration for the Ebro case (Spanish Mediterranean). Nature Conservation 59 101-137. 10.3897/natureconservation.59.142061.
+
+73. Tiwari, A.D., Pokhrel, Y., Felfelani, F., Elkouk, A., Boulange, J., Gosling, S.N., Hanasaki, N., Koutroulis, A., Mishra, V., Schmied, H.M., Satoh, Y., Ostberg, S., Stacke, T., & Yin, J. (2025). Underestimation of Historical Terrestrial Water Storage Droughts in Global Water Models. Geophysical Research Letters 52 (19). 10.1029/2025gl115164.
+
+72. Wang, Y., Zhou, Y., Zhang, X., Franz, K.J., & Jia, G. (2025). Water regulation mitigates but does not eliminate water scarcity under rapid economic growth in the Haihe River basin. Resources, Conservation and Recycling 215 108098. 10.1016/j.resconrec.2024.108098.
+
+71. Yang, Y., Yin, J., Slater, L.J., Liu, P., Zhang, L., & Zhang, Y. (2025). Global vegetation dynamics under decreased terrestrial water storage: Insights into water stress response. Agricultural and Forest Meteorology 368 110549. 10.1016/j.agrformet.2025.110549.
+
+70. Zhang, Y., Yin, Y., Zhang, X., & Yin, M. (2025). Local and Indirect Water Scarcity Risks Under Climate Change in the Yellow River Basin: A Virtual Water Flow Perspective. Water 17 (4) 543. 10.3390/w17040543.
+
+69. Zhao, F., Nie, N., Liu, Y., Yi, C., Guillaumot, L., Wada, Y., Burek, P., Smilovic, M., Frieler, K., Buechner, M., Schewe, J., & Gosling, S.N. (2025). Benefits of Calibrating a Global Hydrological Model for Regional Analyses of Flood and Drought Projections: A Case Study of the Yangtze River Basin. Water Resources Research 61 (3). 10.1029/2024wr037153.
+
+68. 程, 玉. (2025). Evolution of Annual Runoff in the Wei and Jing River Watersheds in the Water-Receiving Areas of the Bailong River Water Diversion Project in Gansu Province. Journal of Water Resources Research 14 (02) 137-149. 10.12677/jwrr.2025.142015.
 
     **2024**
 
-#. Hanus, S. , Burek, P. , Smilovic, M. , Seibert, J., & Viviroli, D. (2024). Seasonal variability in the global relevance of mountains to satisfy lowland water demand. Environmental Research Letters 19 (11) e114078. 10.1088/1748-9326/ad8507
-#. Palazzo, A. , Kahil, T. , Willaarts, B. , Burek, P. , van Dijk, M. , Tang, T. , Magnuszewski, P., Havlík, P. , Langan, S. , & Wada, Y. (2024). Assessing sustainable development pathways for water, food, and energy security in a transboundary river basin. Environmental Development 51 e101030
-#. Dione, P.M., Faye, C., Mohamed, A., Alarifi, S., Mohammed, M.A.A. (2024). Assessment of the impact of climate change on current and future flows of the ungauged Aga-Foua-Djilas watershed: a comparative study of hydrological models CWatM under ISIMIP and HMF-WA. Appl Water Sci 14, 163 (2024). https://doi.org/10.1007/s13201-024-02219-x
-#. Heinicke, S., Volkholz, J., Schewe, J., Gosling, S.N, Müller Schmied, H., Zimmermann, S., Mengel, M., Sauer, I.J, Burek, P. , Chang, J., Kou-Giesbrecht, S., Grillakis, M., Guillaumot, L., Hanasaki, N., Koutroulis, A., Otta, K., Qi, W., Satoh, Y., Stacke, T., Yokohata, T., et al. (2024). Global hydrological models continue to overestimate river discharge. Environmental Research Letters 19 (7) e074005. 10.1088/1748-9326/ad52b0
-#. Becher, O., Smilovic, M. , Verschuur, J., Pant, R., Tramberend, S. , & Hall, J. (2024). The challenge of closing the climate adaptation gap for water supply utilities. Communications Earth & Environment 5 (1) e356. 10.1038/s43247-024-01272-3
-#. Awais, M. , Vinca, A. , Byers, E. , Frank, S. , Fricko, O. , Boere, E., Burek, P. , Poblete Cazenave, M., Kishimoto, P.N. , Mastrucci, A. , Satoh, Y., Palazzo, A. , McPherson, M., Riahi, K. , & Krey, V. (2024). MESSAGEix-GLOBIOM nexus module: integrating water sector and climate impacts. Geoscientific Model Development 17 (6) 2447-2469. 10.5194/gmd-17-2447-2024
-#. Fridman, D., Smilovic, M., Burek, P., Tramberend, S., and Kahil, T.: Wastewater matters: Incorporating wastewater reclamation into a process-based hydrological model (CWatM v1.08), Geosci. Model Dev. Discuss. [preprint], https://doi.org/10.5194/gmd-2024-143  in review
-#. Wolkeba, F.T., Mekonnen, M.M., Brauman, K.A. et al. (2024). Indicator metrics and temporal aggregations introduce ambiguities in water scarcity estimates. Sci Rep 14, 15182 (2024). https://doi.org/10.1038/s41598-024-65155-5
-#. Smilovic, M. , Burek, P. , Fridman, D. , Guillaumot, L., de Bruijn, J. , Greve, P., Wada, Y. , Tang, T. , Kronfuss, M., Hanus, S., Tramberend, S. , & Kahil, T. (2024). Water circles—a tool to assess and communicate the water cycle. Environmental Research Letters 19 (2) e021003. 10.1088/1748-9326/ad18de
-#. Cheng, W., Feng, Q., Xi, H., Yin, X., Cheng, L., Sindikubwabo, C., . . . Zhao, X. (2024). Modeling and assessing the impacts of climate change on groundwater recharge in endorheic basins of Northwest China. Science of the Total Environment, 918, 170829. doi:https://doi.org/10.1016/j.scitotenv.2024.170829
-#. Wolkeba, F. T., & Mekonnen, M. M. (2024). Evaluation of gridded precipitation data in water availability modeling in CONUS. Journal of Hydrology, 628, 130575. doi:https://doi.org/10.1016/j.jhydrol.2023.130575
-#. Palazzo, A. , Kahil, T. , Willaarts, B. , Burek, P. , van Dijk, M. , Tang, T. , Magnuszewski, P., Havlík, P. , Langan, S. , & Wada, Y. (2024). Assessing sustainable development pathways for water, food, and energy security in a transboundary river basin. Environmental Development e101030. 10.1016/j.envdev.2024.101030
-#. Becher, O., Smilovic, M. , Verschuur, J., Pant, R., Tramberend, S. , & Hall, J. (2024). The challenge of closing the climate adaptation gap for water supply utilities. Communications Earth & Environment 5 (1) e356. 10.1038/s43247-024-01272-3
-#. Heinicke, S., Volkholz, J., Schewe, J., Gosling, S.N, Müller Schmied, H., Zimmermann, S., Mengel, M., Sauer, I.J, Burek, P. , Chang, J., Kou-Giesbrecht, S., Grillakis, M., Guillaumot, L., Hanasaki, N., Koutroulis, A., Otta, K., Qi, W., Satoh, Y., Stacke, T., Yokohata, T., et al. (2024). Global hydrological models continue to overestimate river discharge. Environmental Research Letters 19 (7) e074005. 10.1088/1748-9326/ad52b0
-#. Matevž Vremec, Peter Burek, Luca Guillaumot, Jesse Radolinski, Veronika Forstner, Markus Herndl, Christine Stumpp, Michael Bahn, Steffen Birk, Sensitivity of montane grassland water fluxes to warming and elevated CO2 from local to catchment scale: A case study from the Austrian Alps, Journal of Hydrology: Regional Studies,Volume 56,2024,101970,ISSN 2214-5818,https://doi.org/10.1016/j.ejrh.2024.101970.(https://www.sciencedirect.com/science/article/pii/S2214581824003197)
-#. Hanus, S., Schuster, L., Burek, P., Maussion, F., Wada, Y., and Viviroli, D. (2024). Coupling a large-scale glacier and hydrological model (OGGM v1.5.3 and CWatM V1.08) – towards an improved representation of mountain water resources in global assessments, Geosci. Model Dev., 17, 5123–5144, https://doi.org/10.5194/gmd-17-5123-2024
-#. Dione, P.M., Faye, C., Mohamed, A. et al. (2024). Assessment of the impact of climate change on current and future flows of the ungauged Aga-Foua-Djilas watershed: a comparative study of hydrological models CWatM under ISIMIP and HMF-WA. Appl Water Sci 14, 163 (2024). https://doi.org/10.1007/s13201-024-02219-
+67. Antonio, T., Andrea, R., Masia, S., Aslam, M.F., Cervi, W.R., & Vincent, L. (2024). Future Trends and Validation of biophysical data for uncertainty assessment : NEXOGENESIS Deliverable D2.5. Report, Wageningen University & Research Publications. https://research.wur.nl/en/publications/future-trends-and-validation-of-biophysical-data-for-uncertainty-
+
+66. Awais, M., Vinca, A., Byers, E., Frank, S., Fricko, O., Boere, E., Burek, P., Poblete Cazenave, M., Kishimoto, P.N., Mastrucci, A., Satoh, Y., Palazzo, A., McPherson, M., Riahi, K., & Krey, V. (2024). MESSAGEix-GLOBIOM nexus module: integrating water sector and climate impacts. Geoscientific Model Development 17 (6) 2447-2469. 10.5194/gmd-17-2447-2024.
+
+65. Becher, O., Smilovic, M., Verschuur, J., Pant, R., Tramberend, S., & Hall, J. (2024). The challenge of closing the climate adaptation gap for water supply utilities. Communications Earth & Environment 5 (1). 10.1038/s43247-024-01272-3.
+
+64. Cheng, W., Feng, Q., Xi, H., Yin, X., Cheng, L., Sindikubwabo, C., Zhang, B., Chen, Y., & Zhao, X. (2024). Modeling and assessing the impacts of climate change on groundwater recharge in endorheic basins of Northwest China. Science of the Total Environment 918 170829. 10.1016/j.scitotenv.2024.170829.
+
+63. Cáceres, D. (2024). Large-scale analyses of terrestrial water storage and streamflow variations with a focus on the impact of glaciers. PhD thesis, Publication Server of Goethe University Frankfurt am Main (Goethe University Frankfurt). 10.21248/gups.88343.
+
+62. Dione, P.M., Faye, C., Mohamed, A., Alarifi, S.S., & Mohammed, M.A.A. (2024). Assessment of the impact of climate change on current and future flows of the ungauged Aga-Foua-Djilas watershed: a comparative study of hydrological models CWatM under ISIMIP and HMF-WA. Applied Water Science 14 (7). 10.1007/s13201-024-02219-x.
+
+61. Evdokimov, D. (2024). Model Complexes for Increasing the Efficiency of the Use of Critical Resources - Fresh Water. Artificial societies 19 (S2) 0. 10.18254/s207751800032883-0.
+
+60. Hanus, S., Schuster, L., Burek, P., Maussion, F., Wada, Y., & Viviroli, D. (2024). Coupling a large-scale glacier and hydrological model (OGGM v1.5.3 and CWatM V1.08) – towards an improved representation of mountain water resources in global assessments. Geoscientific Model Development 17 5123-5144. 10.5194/gmd-17-5123-2024.
+
+59. Hanus, S., Burek, P., Smilovic, M., Seibert, J., & Viviroli, D. (2024). Seasonal variability in the global relevance of mountains to satisfy lowland water demand. Environmental Research Letters 19 (11) 114078. 10.1088/1748-9326/ad8507.
+
+58. Heinicke, S., Volkholz, J., Schewe, J., Gosling, S.N., Müller Schmied, H., Zimmermann, S., Mengel, M., Sauer, I.J., Burek, P., Chang, J., Kou-Giesbrecht, S., Grillakis, M., Guillaumot, L., Hanasaki, N., Koutroulis, A., Otta, K., Qi, W., Satoh, Y., Stacke, T., Yokohata, T., et al. (2024). Global hydrological models continue to overestimate river discharge. Environmental Research Letters 19 (7) 074005. 10.1088/1748-9326/ad52b0.
+
+57. Hrvoje, H. (2024). Stručni prikaz: CWatM – hidrološki model visoke razlučivosti za integrirano upravljanje globalnih i regionalnih vodnih resursa. https://hrcak.srce.hr/334211
+
+56. Li, T., Lan, T., Zhang, H., Sun, J., Xu, C.-Y., & David Chen, Y. (2024). Identifying the possible driving mechanisms in Precipitation-Runoff relationships with nonstationary and nonlinear theory approaches. Journal of Hydrology 639 131535. 10.1016/j.jhydrol.2024.131535.
+
+55. Liu, M., Zhou, X., Huang, G., & Li, Y. (2024). The increasing water stress projected for China could shift the agriculture and manufacturing industry geographically. Communications Earth & Environment 5 (1). 10.1038/s43247-024-01560-y.
+
+54. Nyenah, E., Döll, P., Katz, D.S., & Reinecke, R. (2024). Software sustainability of global impact models. Geoscientific Model Development 17 (23) 8593-8611. 10.5194/gmd-17-8593-2024.
+
+53. Palazzo, A., Gaviria, J.A., Burek, P., Frank, S., Fridman, D., Havlik, P., Augustynczik, A.L.D., Wögerer, M., Cian, E.d., Colelli, F., & Falchetta, G. (2024). ACCREU Report: Impacts on food, energy, and water. Report, IIASA PURE (International Institute of Applied Systems Analysis). https://pure.iiasa.ac.at/id/eprint/22205/
+
+52. Palazzo, A., Kahil, T., Willaarts, B.A., Burek, P., Van Dijk, M., Tang, T., Magnuszewski, P., Havlík, P., Langan, S., & Wada, Y. (2024). Assessing sustainable development pathways for water, food, and energy security in a transboundary river basin. Environmental Development 51 101030. 10.1016/j.envdev.2024.101030.
+
+51. Reimann, L., Mazzoleni, M., Sestito, B., Bogdanova, A., Aerts, J., Bachmann, M., Artuso, S., Mechler, R., Pal, J., Rivosecchi, A., Sperna Weiland, F., Trucchia, A., & Ottonelli, D. (2024). CLIMAAX Deliverable D2.3 – Report on pan European vulnerability and exposure projections. Report, Zenodo. 10.5281/ZENODO.23248756.
+
+50. Shrestha, P.K., Samaniego, L., Rakovec, O., Kumar, R., Mi, C., Rinke, K., & Thober, S. (2024). Toward Improved Simulations of Disruptive Reservoirs in Global Hydrological Modeling. Water Resources Research 60 (4). 10.1029/2023wr035433.
+
+49. Smilovic, M., Burek, P., Fridman, D., Guillaumot, L., De Bruijn, J., Greve, P., Wada, Y., Tang, T., Kronfuss, M., Hanus, S., Tramberend, S., & Kahil, T. (2024). Water circles—a tool to assess and communicate the water cycle. Environmental Research Letters 19 (2) 021003. 10.1088/1748-9326/ad18de.
+
+48. Vremec, M., Burek, P., Guillaumot, L., Radolinski, J., Forstner, V., Herndl, M., Stumpp, C., Bahn, M., & Birk, S. (2024). Sensitivity of montane grassland water fluxes to warming and elevated CO2 from local to catchment scale: A case study from the Austrian Alps. Journal of Hydrology: Regional Studies 56 101970. 10.1016/j.ejrh.2024.101970.
+
+47. Wolkeba, F.T., & Mekonnen, M.M. (2024). Evaluation of gridded precipitation data in water availability modeling in CONUS. Journal of Hydrology 628 130575. 10.1016/j.jhydrol.2023.130575.
+
+46. Wolkeba, F.T., Mekonnen, M.M., Brauman, K.A., & Kumar, M. (2024). Indicator metrics and temporal aggregations introduce ambiguities in water scarcity estimates. Scientific Reports 14 (1) 15182. 10.1038/s41598-024-65155-5.
 
     **2023**
 
-#. Gnann, S., Reinecke, R., Stein, L., Wada, Y. , Thiery, W., Müller Schmied, H., Satoh, Y., Pokhrel, Y., Ostberg, S., Koutroulis, A., Hanasaki, N., Grillakis, M., Gosling, S. N., Burek, P. , Bierkens, M.F.P., & Wagener, T. (2023). Functional relationships reveal differences in the water cycle representation of global water models. Nature Water 1 1079-1090. 10.1038/s44221-023-00160-y
-#. Greve, P., Burek, P. , Guillaumot, L. , van Meijgaard, E., Aalbers, E., Smilovic, M. , Sperna-Weiland, F., Kahil, T. , & Wada, Y. (2023). Low flow sensitivity to water withdrawals in Central and Southwestern Europe under 2 K global warming. Environmental Research Letters 18 (9) e094020. 10.1088/1748-9326/acec60
-#. de Bruijn, J. , Smilovic, M. , Burek, P. , Guillaumot, L. , Wada, Y. , & Aerts, J.C.J.H. (2023). GEB v0.1: a large-scale agent-based socio-hydrological model – simulating 10 million individual farming households in a fully distributed hydrological model. Geoscientific Model Development 16 (9) 2437-2454. 10.5194/gmd-16-2437-2023.
-#. Valencia, R., Guillaumot, L. , Sahu, R.K. , Nam, C., Lierhammer, L., & Máñez Costa, M. (2023). An assessment of water management measures for climate change adaptation of agriculture in Seewinkel. Science of the Total Environment 885 e163906. 10.1016/j.scitotenv.2023.163906.
+45. Abeshu, G.W., Tian, F., Wild, T., Zhao, M., Turner, S., Chowdhury, A.F.M.K., Vernon, C.R., Hu, H., Zhuang, Y., Hejazi, M., & Li, H.-Y. (2023). Enhancing the representation of water management in global hydrological models. Geoscientific Model Development 16 (18) 5449-5472. 10.5194/gmd-16-5449-2023.
+
+44. Baron, H.E., Keller, V.D.J., Horan, R., MacAllister, D.J., Simpson, M., Jackson, C.R., Houghton-Carr, H.A., Rickards, N., Garg, K.K., Sekhar, M., MacDonald, A., & Rees, G. (2023). Improving the representation of groundwater processes in a large-scale water resources model. Hydrological Sciences Journal 68 (9) 1264-1285. 10.1080/02626667.2023.2208755.
+
+43. Burek, P., & Smilovic, M. (2023). The use of GRDC gauging stations for calibrating large-scale hydrological models. Earth System Science Data 15 (12) 5617-5629. 10.5194/essd-15-5617-2023.
+
+42. de Bruijn, J.A., Smilovic, M., Burek, P., Guillaumot, L., Wada, Y., & Aerts, J.C.J.H. (2023). GEB v0.1: a large-scale agent-based socio-hydrological model – simulating 10 million individual farming households in a fully distributed hydrological model. Geosci. Model Dev. 16 (9) 2437-2454. 10.5194/gmd-16-2437-2023.
+
+41. Gnann, S., Reinecke, R., Stein, L., Wada, Y., Thiery, W., Müller Schmied, H., Satoh, Y., Pokhrel, Y., Ostberg, S., Koutroulis, A., Hanasaki, N., Grillakis, M., Gosling, S.N., Burek, P., Bierkens, M.F.P., & Wagener, T. (2023). Functional relationships reveal differences in the water cycle representation of global water models. Nature Water 1 (12) 1079-1090. 10.1038/s44221-023-00160-y.
+
+40. Greve, P., Burek, P., Guillaumot, L., van Meijgaard, E., Aalbers, E., Smilovic, M.M., Sperna-Weiland, F., Kahil, T., & Wada, Y. (2023). Low flow sensitivity to water withdrawals in Central and Southwestern Europe under 2 K global warming. Environmental Research Letters 18 (9) 094020. 10.1088/1748-9326/acec60.
+
+39. He, Y., Xiong, J., Guo, S., Zhong, S., Yu, C., & Ma, S. (2023). Using Multi-Source Data to Assess the Hydrologic Alteration and Extremes under a Changing Environment in the Yalong River Basin. Water 15 (7) 1357. 10.3390/w15071357.
+
+38. Valencia Cotera, R., Guillaumot, L., Sahu, R.-K., Nam, C., Lierhammer, L., & Máñez Costa, M. (2023). An assessment of water management measures for climate change adaptation of agriculture in Seewinkel. Science of The Total Environment 885 163906. 10.1016/j.scitotenv.2023.163906.
+
+37. Wang, Y. (2023). The role of human activities on environmental sustainability in the context of urbanization. PhD thesis. 10.31274/td-20240329-783.
+
+36. West, C., Reinecke, R., Rosolem, R., MacDonald, A.M., Cuthbert, M.O., & Wagener, T. (2023). Ground truthing global-scale model estimates of groundwater recharge across Africa. Science of The Total Environment 858 159765. 10.1016/j.scitotenv.2022.159765.
 
     **2022**
 
-#. Kallio, M., Guillaume, J.H.A., Burek, P. , Tramberend, S. , Smilovic, M. , Horton, A.J., & Virrantaus, K. (2022). Unpacking dasymetric modelling to correct spatial bias in environmental model outputs. Environmental Modelling & Software 157 e105511. 10.1016/j.envsoft.2022.105511.
-#. Guillaumot, L. , Smilovic, M. , Burek, P. , de Bruijn, J. , Greve, P., Kahil, T. , & Wada, Y. (2022). Coupling a large-scale hydrological model (CWatM v1.1) with a high-resolution groundwater flow model (MODFLOW 6) to assess the impact of irrigation at regional scale. Geoscientific Model Development 15 (18) 7099-7120. 10.5194/gmd-15-7099-2022.
-#. Satoh, Y., Yoshimura, K., Pokhrel, Y., Kim, H., Shiogama, H., Yokohata, T., Hanasaki, N., Wada, Y. , Burek, P. , Byers, E. , Müller Schmied, H., Gerten, D., Ostberg, S., Gosling, S.N., Boulange, J.E.S., & Oki, T. (2022). The timing of unprecedented hydrological drought under climate change. Nature Communications 13 (1) e3287. 10.1038/s41467-022-30729-2.
+35. Awais, M., Vinca, A., Parkinson, S., McPherson, M., Byers, E., Willaarts, B., Muhammad, A., & Riahi, K. (2022). Replenishing the Indus Delta through multi-sector transformation. Frontiers in Environmental Science 10. 10.3389/fenvs.2022.958101.
+
+34. Guillaumot, L., Smilovic, M., Burek, P., de Bruijn, J., Greve, P., Kahil, T., & Wada, Y. (2022). Coupling a large-scale hydrological model (CWatM v1.1) with a high-resolution groundwater flow model (MODFLOW 6) to assess the impact of irrigation at regional scale. Geosci. Model Dev. 15 (18) 7099-7120. 10.5194/gmd-15-7099-2022.
+
+33. Hanasaki, N., Matsuda, H., Fujiwara, M., Hirabayashi, Y., Seto, S., Kanae, S., & Oki, T. (2022). Toward hyper-resolution global hydrological models including human activities: application to Kyushu island, Japan. Hydrol. Earth Syst. Sci. 26 (8) 1953-1975. 10.5194/hess-26-1953-2022.
+
+32. Ilyas, A., Parkinson, S., Vinca, A., Byers, E., Manzoor, T., Riahi, K., Willaarts, B., Siddiqi, A., & Muhammad, A. (2022). Balancing smart irrigation and hydropower investments for sustainable water conservation in the Indus basin. Environmental Science & Policy 135 147-161. 10.1016/j.envsci.2022.04.012.
+
+31. Kallio, M., Guillaume, J.H.A., Burek, P., Tramberend, S., Smilovic, M., Horton, A.J., & Virrantaus, K. (2022). Unpacking dasymetric modelling to correct spatial bias in environmental model outputs. Environmental Modelling & Software 157 105511. 10.1016/j.envsoft.2022.105511.
+
+30. Li, Z., Gao, S., Chen, M., Gourley, J., Mizukami, N., & Hong, Y. (2022). CREST-VEC: a framework towards more accurate and realistic flood simulation across scales. Geoscientific Model Development 15 (15) 6181-6196. 10.5194/gmd-15-6181-2022.
+
+29. Satoh, Y., Yoshimura, K., Pokhrel, Y., Kim, H., Shiogama, H., Yokohata, T., Hanasaki, N., Wada, Y., Burek, P., Byers, E., Schmied, H.M., Gerten, D., Ostberg, S., Gosling, S.N., Boulange, J.E.S., & Oki, T. (2022). The timing of unprecedented hydrological drought under climate change. Nature Communications 13 (1) 3287. 10.1038/s41467-022-30729-2.
+
+28. Yang, W., Long, D., Scanlon, B.R., Burek, P., Zhang, C., Han, Z., Butler Jr., J.J., Pan, Y., Lei, X., & Wada, Y. (2022). Human Intervention Will Stabilize Groundwater Storage Across the North China Plain. Water Resources Research 58 (2) e2021WR030884. 10.1029/2021WR030884.
+
+27. Yu, Z., Chen, X., & Wu, J. (2022). Calibrating a Hydrological Model in an Ungauged Mountain Basin with the Budyko Framework. Water 14 (19) 3112. 10.3390/w14193112.
 
     **<=2021**
 
-#. Okaali, D.A., Kroeze, C., Medema, G., Burek, P. , Murphy, H., Tumwebaze, I.K., Rose, J.B., Verbyla, M.E., Sewagudde, S., & Hofstra, N. (2021). Modelling rotavirus concentrations in rivers: Assessing Uganda's present and future microbial water quality. Water Research 204 e117615. 10.1016/j.watres.2021.117615.
-#. Telteu, C.-E., Müller Schmied, H., Thiery, W., Leng, G., Burek, P. , Liu, D., Boulange, J., Andersen, L., Grillakis, M., Gosling, S., Satoh, Y., Rakovec, O., Stacke, T., Chang, J., Wanders, N., Shah, H., Trautmann, T., Mao, G., Hanasaki, N., Koutroulis, A., Pokhrel, Y., Samaniego, L., Wada, Y. , Mishra, V., Liu, J., Döll, P., Zhao, F., Gädeke, A., Rabin, S., & Herz, F. (2021). Understanding each other's models: an introduction and a standard representation of 16 global water models to support intercomparison, improvement, and communication. Geoscientific Model Development 14 (6) 3843-3878. 10.5194/gmd-14-3843-2021.
-#. Vinca, A. , Parkinson, S. , Byers, E. , Burek, P. , Khan, Z., Krey, V. , Diuana, F., Wang, Y., Ilyas, A., Köberle, A.C., Staffel, I., Pfenninger, S., Muhammad, A., Rowe, A., Schaeffer, R., Rao, N. , Wada, Y. , Dhilali, N., & Riahi, K. (2019). The Nexus Solutions Tool (NEST): An open platform for optimizing multi-scale energy-water-land system transformations. Geoscientific Model Development Discussions 13 (3) 1095-1121. 10.5194/gmd-2019-134
-#. Pokhrel, Y., Felfelani, F., Satoh, Y., Boulange, J., Burek, P. , Gädeke, A., Gerten, D., Gosling, S.N., Grillakis, M., Gudmundsson, L., Hanasaki, N., Kim, H., Koutroulis, A., Liu, J., Papadimitriou, L., Schewe, J., Müller Schmied, H., Stacke, T., Telteu, C.-E., Thiery, W., Veldkamp, T., Zhao, F., & Wada, Y. (2021). Global terrestrial water storage and drought severity under climate change. Nature Climate Change 11 226-233. 10.1038/s41558-020-00972-w.
-#. Boulange, J., Hanasaki, N., Satoh, Y., Yokohata, T., Shiogama, H., Burek, P. , Thiery, W., Gerten, D., Müller Schmied, H., Wada, Y. , Gosling, S.N., Pokhrel, Y., & Wanders, N. (2021). Validity of estimating flood and drought characteristics under equilibrium climates from transient simulations. Environmental Research Letters 16 (10) e104028. 10.1088/1748-9326/ac27cc.
-#. Reinecke, R., Müller Schmied, H., Trautmann, T., Andersen, L.S., Burek, P. , Flörke, M., Gosling, S.N., Grillakis, M., Hanasaki, N., Koutroulis, A., Pokhrel, Y., Thiery, W., Wada, Y. , Satoh, Y., & Döll, P. (2021). Uncertainty of simulated groundwater recharge at different global warming levels: a global-scale multi-model ensemble study. Hydrology and Earth System Sciences 25 (2) 787-810. 10.5194/hess-25-787-2021.
-#. Satoh, Y., Shiogama, H., Hanasaki, N., Pokhrel, Y., Boulange, J.E.S., Burek, P. , Gosling, S.N., Grillakis, M., Koutroulis, A., Müller Schmied, H., Thiery, W., & Yokohata, T. (2021). A quantitative evaluation of the issue of drought definition: a source of disagreement in future drought assessments. Environmental Research Letters 16 (10) e104001. 10.1088/1748-9326/ac2348.
-#. Tramberend, S. , Burtscher, R. , Burek, P. , Kahil, T. , Fischer, G., Mochizuki, J. , Greve, P., Kimwaga, R., Nyenje, P., Ondiek, R., Nakawuka, P., Hyandye, C., Sibomana, C., Luoga, H.P., Matano, A.S., Langan, S. , & Wada, Y. (2021). Co-development of East African regional water scenarios for 2050. One Earth 4 (3) 434-447. 10.1016/j.oneear.2021.02.012.
-#. Long, D., Yang, W., Scanlon, B.R., Zhao, J., Liu, D., Burek, P. , Pan, Y., You, L., & Wada, Y. (2020). South-to-North Water Diversion stabilizing Beijing’s groundwater levels. Nature Communications 11 (1) 10.1038/s41467-020-17428-6.
-#. Greve, P., Burek, P. , & Wada, Y. (2020). Using the Budyko Framework for Calibrating a Global Hydrological Model. Water Resources Research 56 (6) 10.1029/2019WR026280.
-#. Wang, M., M. Strokal, P. Burek, C. Kroeze, L. Ma and A. B. G. Janssen (2019). "Excess nutrient loads to Lake Taihu: Opportunities for nutrient reduction." Science of the Total Environment 664: 865-873.
-#. Wang, M., T. Tang, P. Burek, P. Havlík, T. Krisztin, C. Kroeze, D. Leclère, M. Strokal, Y. Wada, Y. Wang and S. Langan (2019). "Increasing nitrogen export to sea: A scenario analysis for the Indus River." Science of The Total Environment: 133629.
-#. He, X., Feng, K., Li, X., Craft, A., Wada, Y. , Burek, P. , Wood, E., & Sheffield, J. (2019). Solar and wind energy enhances drought resilience and groundwater sustainability. Nature Communications 10 e4893. 10.1038/s41467-019-12810-5.
+26. Boulange, J., Hanasaki, N., Satoh, Y., Yokohata, T., Shiogama, H., Burek, P., Thiery, W., Gerten, D., Müller Schmied, H., Wada, Y., Gosling, S.N., Pokhrel, Y., & Wanders, N. (2021). Validity of estimating flood and drought characteristics under equilibrium climates from transient simulations. Environmental Research Letters 16 (10) 104028. 10.1088/1748-9326/ac27cc.
+
+25. Horan, R., Rickards, N.J., Kaelin, A., Baron, H.E., Thomas, T., Keller, V.D.J., Mishra, P.K., Nema, M.K., Muddu, S., Garg, K.K., Pathak, R., Houghton-Carr, H.A., Dixon, H., Jain, S.K., & Rees, G. (2021). Extending a Large-Scale Model to Better Represent Water Resources without Increasing the Model’s Complexity. Water 13 (21) 3067. 10.3390/w13213067.
+
+24. Kushwaha, A.P., Tiwari, A.D., Dangar, S., Shah, H., Mahto, S.S., & Mishra, V. (2021). Multimodel assessment of water budget in Indian sub-continental river basins. Journal of Hydrology 603 126977. 10.1016/j.jhydrol.2021.126977.
+
+23. Okaali, D.A., Kroeze, C., Medema, G., Burek, P., Murphy, H., Tumwebaze, I.K., Rose, J.B., Verbyla, M.E., Sewagudde, S., & Hofstra, N. (2021). Modelling rotavirus concentrations in rivers: Assessing Uganda's present and future microbial water quality. Water Research 204 117615. 10.1016/j.watres.2021.117615.
+
+22. Pokhrel, Y., Felfelani, F., Satoh, Y., Boulange, J., Burek, P., Gädeke, A., Gerten, D., Gosling, S.N., Grillakis, M., Gudmundsson, L., Hanasaki, N., Kim, H., Koutroulis, A., Liu, J., Papadimitriou, L., Schewe, J., Müller Schmied, H., Stacke, T., Telteu, C.-E., Thiery, W., et al. (2021). Global terrestrial water storage and drought severity under climate change. Nature Climate Change 11 (3) 226-233. 10.1038/s41558-020-00972-w.
+
+21. Reinecke, R., Müller Schmied, H., Trautmann, T., Andersen, L.S., Burek, P., Flörke, M., Gosling, S.N., Grillakis, M., Hanasaki, N., Koutroulis, A., Pokhrel, Y., Thiery, W., Wada, Y., Yusuke, S., & Döll, P. (2021). Uncertainty of simulated groundwater recharge at different global warming levels: a global-scale multi-model ensemble study. Hydrology and Earth System Sciences 25 (2) 787-810. 10.5194/hess-25-787-2021.
+
+20. Satoh, Y., Shiogama, H., Hanasaki, N., Pokhrel, Y., Boulange, J.E.S., Burek, P., Gosling, S.N., Grillakis, M., Koutroulis, A., Müller Schmied, H., Thiery, W., & Yokohata, T. (2021). A quantitative evaluation of the issue of drought definition: a source of disagreement in future drought assessments. Environmental Research Letters 16 (10) 104001. 10.1088/1748-9326/ac2348.
+
+19. Shah, D., Shah, H.L., Dave, H.M., & Mishra, V. (2021). Contrasting influence of human activities on agricultural and hydrological droughts in India. Science of The Total Environment 774 144959. 10.1016/j.scitotenv.2021.144959.
+
+18. Sperna Weiland, F.C., Visser, R.D., Greve, P., Bisselink, B., Brunner, L., & Weerts, A.H. (2021). Estimating Regionalized Hydrological Impacts of Climate Change Over Europe by Performance-Based Weighting of CORDEX Projections. Frontiers in Water 3. 10.3389/frwa.2021.713537.
+
+17. Telteu, C.-E., Müller Schmied, H., Thiery, W., Leng, G., Burek, P., Liu, X., Boulange, J.E.S., Andersen, L.S., Grillakis, M., Gosling, S.N., Satoh, Y., Rakovec, O., Stacke, T., Chang, J., Wanders, N., Shah, H.L., Trautmann, T., Mao, G., Hanasaki, N., Koutroulis, A., et al. (2021). Understanding each other's models: an introduction and a standard representation of 16 global water models to support intercomparison, improvement, and communication. Geosci. Model Dev. 14 (6) 3843-3878. 10.5194/gmd-14-3843-2021.
+
+16. Tramberend, S., Burtscher, R., Burek, P., Kahil, T., Fischer, G., Mochizuki, J., Greve, P., Kimwaga, R., Nyenje, P., Ondiek, R., Nakawuka, P., Hyandye, C., Sibomana, C., Luoga, H.P., Matano, A.S., Langan, S., & Wada, Y. (2021). Co-development of East African regional water scenarios for 2050. One Earth 4 (3) 434-447. 10.1016/j.oneear.2021.02.012.
+
+15. Burek, P., Smilovic, M., Guillaumot, L., de Bruijn, J., Greve, P., Satoh, Y., Islaam, A., Virgen-Urcelay, A., Tang, T., Kahil, T., & Wada, Y. (2020). Community Water Model CWatM Manual. IIASA Report.
+
+14. Burek, P., Satoh, Y., Kahil, T., Tang, T., Greve, P., Smilovic, M., Guillaumot, L., Zhao, F., & Wada, Y. (2020). Development of the Community Water Model (CWatM v1.04) – a high-resolution hydrological model for global and regional assessment of integrated water resources management. Geosci. Model Dev. 13 (7) 3267-3298. 10.5194/gmd-13-3267-2020.
+
+13. Cáceres, D. (2020). Assessing water storage variability in large exorheic river basins from global hydrological models over 1948–2016. Report, IIASA PURE (International Institute of Applied Systems Analysis). http://pure.iiasa.ac.at/id/eprint/16916/1/Report_Caceres.pdf
+
+12. Greve, P., Burek, P., & Wada, Y. (2020). Using the Budyko Framework for Calibrating a Global Hydrological Model. Water Resources Research 56 (6) e2019WR026280. 10.1029/2019WR026280.
+
+11. Kallo, M. (2020). Process-Aware Interpolation Technique for Downscaling Hydrological Variables. Report, Aaltodoc (Aalto University). http://pure.iiasa.ac.at/id/eprint/16918/
+
+10. Long, D., Yang, W., Scanlon, B.R., Zhao, J., Liu, D., Burek, P., Pan, Y., You, L., & Wada, Y. (2020). South-to-North Water Diversion stabilizing Beijing’s groundwater levels. Nature Communications 11 (1) 3665. 10.1038/s41467-020-17428-6.
+
+9. Vinca, A., Parkinson, S., Byers, E., Burek, P., Khan, Z., Krey, V., Diuana, F.A., Wang, Y., Ilyas, A., Köberle, A.C., Staffell, I., Pfenninger, S., Muhammad, A., Rowe, A., Schaeffer, R., Rao, N.D., Wada, Y., Djilali, N., & Riahi, K. (2020). The NExus Solutions Tool (NEST) v1.0: an open platform for optimizing multi-scale energy-water-land system transformations. Geosci. Model Dev. 13 1095-1121. 10.5194/gmd-13-1095-2020.
+
+8. Vinca, A., Parkinson, S., Riahi, K., Byers, E., Siddiqi, A., Muhammad, A., Ilyas, A., Yogeswaran, N., Willaarts, B., Magnuszewski, P., Awais, M., Rowe, A., & Djilali, N. (2020). Transboundary cooperation a potential route to sustainable development in the Indus basin. Nature Sustainability 4 (4) 331-339. 10.1038/s41893-020-00654-7.
+
+7. He, X., Feng, K., Li, X., Craft, A.B., Wada, Y., Burek, P., Wood, E.F., & Sheffield, J. (2019). Solar and wind energy enhances drought resilience and groundwater sustainability. Nature Communications 10 (1) 4893. 10.1038/s41467-019-12810-5.
+
+6. Kahil, T., Albiac, J., Fischer, G., Strokal, M., Tramberend, S., Greve, P., Tang, T., Burek, P., Burtscher, R., & Wada, Y. (2019). A nexus modeling framework for assessing water scarcity solutions. Current Opinion in Environmental Sustainability 40 72-80. 10.1016/j.cosust.2019.09.009.
+
+5. Wang, M., Strokal, M., Burek, P., Kroeze, C., Ma, L., & Janssen, A.B.G. (2019). Excess nutrient loads to Lake Taihu: Opportunities for nutrient reduction. Science of the Total Environment 664 865-873. 10.1016/j.scitotenv.2019.02.051.
+
+4. Wang, M., Tang, T., Burek, P., Havlík, P., Krisztin, T., Kroeze, C., Leclère, D., Strokal, M., Wada, Y., Wang, Y., & Langan, S. (2019). Increasing nitrogen export to sea: A scenario analysis for the Indus River. Science of the Total Environment 133629. 10.1016/j.scitotenv.2019.133629.
+
+3. Burtscher, R., Langan, S., Tramberend, S., & Burek, P. (2018). Solutions for a water secure East Africa in 2050 Workshop on mid- to long-term water resources management and planning in Eastern Africa December 4-6, 2017 Entebbe, Uganda. Report, IIASA PURE (International Institute of Applied Systems Analysis). http://pure.iiasa.ac.at/id/eprint/15364/1/Report-WFaS%2520Workshop%2520Entebbe-for%2520PURE%2520-%2520updated.pdf
+
+2. Willaarts, B., Langan, S., Balkovič, J., Burek, P., Byers, E.A., Deppermann, A., Frank, S., Gidden, M., Greve, P., Havlík, P., Kahil, T., Krey, V., Magnuszewski, P., Rodriguez, B.M., Palazzo, A., Parkinson, S., Cazenave, M., Riahi, K., Dijk, M.v., Vinca, A., et al. (2018). Integrated Solutions for Water, Energy and Land Progress report 3. Report, IIASA PURE (International Institute of Applied Systems Analysis). https://pure.iiasa.ac.at/id/eprint/15892/
+
+1. Willaarts, B., Langan, S., Balkovič, J., Burek, P., Byers, E.A., Deppermann, A., Gidden, M., Greve, P., Havlik, P., Leclère, D., Kahil, T., Khan, Z., Krisztin, T., Krey, V., Magnuszewski, P., Alessio, M., Rodriguez, B.M., Palazzo, A., Parkinson, S.C., Cazenave, M.P., et al. (2017). Integrated Solutions for Water, Energy and Land Progress report 2. Report, IIASA PURE (International Institute of Applied Systems Analysis). https://pure.iiasa.ac.at/id/eprint/15891/
+
 
 
 Additional selected publications

@@ -251,6 +251,7 @@ This part deals with genuine problems. Please look for your error number
     "`E182`_", "WaterCycle or WaterBalance as water body output (OUT_RES...)", "OUT_RES<n>_... = WaterCycle", "Use WaterCycle / WaterBalance with OUT_TSS_... (catchment of the gauges)", "output", "initial_res"
     "`E183`_", "save_initial = True but the folder of initSave does not exist (checked at the start\, not on the first save date)", "initSave", "Create the folder or change initSave", "initcondition", "initial"
     "`E184`_", "OUT_suffix has a character which is not possible in a file name (< > : \" / \\ | ? *)", "OUT_suffix", "Use a suffix without these characters - for the value of another key use $(SECTION:key) e.g. $(FILE_PATHS:ScenarioName)", "configuration", "parse_configuration"
+    "`E185`_", "Gauges = all (whole mask map) is used together with other gauges", "Gauges", "Use either Gauges = all or coordinates / a map of the gauges", "output", "initial"
     "`E201`_", "Cannot load the maskmap as a file e.g. MaskMap = notexisting.tif", "MaskMap", "Make sure the file you put in MaskMap is existing and is a map e.g. \*.nc\, \*.map\, \*.tif", "datahandling", "loadsetclone"
     "`E202`_", "Your map is upside down", "Any map", "Make sure your map is in right order e.g. latitude coordinate are turned", "datahandling", "loadmap"
     "`E203`_", "Cannot find the map\, filename does not exists at this location", "Any map", "the datafile cannot be found\, the location is wrong or the file is missing", "datahandling", "loadmap"
@@ -1128,6 +1129,16 @@ E184
   :Where:        OUT_suffix
   :What to do:   Use a suffix without these characters. For the value of another key use $(SECTION:key), e.g. OUT_suffix = $(FILE_PATHS:ScenarioName)
   :Module:       configuration, parse_configuration
+
+
+
+
+E185
+---------------------------------------------------------------------------
+  :Description:  Gauges = all (whole mask map) is used together with other gauges e.g. Gauges = all 16.97 48.19
+  :Where:        Gauges
+  :What to do:   Use either Gauges = all or coordinates / a map of the gauges (two runs if both are needed)
+  :Module:       output, initial
 
 
 

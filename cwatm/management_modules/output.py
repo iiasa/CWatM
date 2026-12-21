@@ -77,6 +77,8 @@ class outputTssMap(object):
     outpoints                            List          output points (Gauges)                                                  --   
     noOutpoints                          Number        number of output points                                                 --   
     gaugeLabel                           Dictionary    csv column / netCDF name of gauge n: G<n> or G<n>_<name> (GaugesNames)  --   
+    gaugeAll                             Flag          Gauges = all: one station for the whole mask map                        bool 
+    gaugeOutlets                         Dictionary    Gauges = all: outlet cells (ldd = 5) of the mask, discharge = sum       --   
     resAdresses                          Dictionary    OUT_RES<n>_: outlet cell of each water body ID of type n (key n)        --   
     resOutpoints                         Dictionary    OUT_RES<n>_: x, y of these outlets [x1, y1, x2, y2 ...] (key n)         --   
     evalCatch                            Array         indeces of a subbasin in the mask                                       --   
@@ -259,7 +261,22 @@ class outputTssMap(object):
         # globals.inZero = np.zeros(maskinfo['mapC'])
 
         coord = cbinding(where).split()  # could be gauges, sites, lakeSites etc.
-        if len(coord) % 2 == 0:
+        # Gauges = all: the whole mask map; outlets = pits of the river network (last cell before the border of the mask,
+        # sea or endorheic sink): discharge = sum over all outlets, catchment = whole mask
+        self.var.gaugeAll = "all" in [c.lower() for c in coord]
+        self.var.gaugeOutlets = {}
+        if self.var.gaugeAll:
+            if len(coord) > 1:
+                msg = "Error 185: Gauges = all cannot be used together with other gauges: \"" + cbinding(where) + "\""
+                raise CWATMError(msg)
+            outlets = np.flatnonzero(self.var.lddCompress == 5)
+            # one cell for the csv header and the netCDF attribute: the outlet with the largest upstream area
+            main = outlets[np.argmax(self.var.UpArea[outlets])]
+            self.var.sampleAdresses = {1: main}
+            self.var.gaugeOutlets[1] = outlets
+            self.var.outpoints = self.cellcoords([main])
+
+        elif len(coord) % 2 == 0:
             compress_arange = np.arange(maskinfo['mapC'][0])
             arange = decompress(compress_arange).astype(int)
 
@@ -300,10 +317,14 @@ class outputTssMap(object):
         names = cbinding('GaugesNames').replace(',', ' ').split() if 'GaugesNames' in binding else []
         keys = sorted(self.var.sampleAdresses)
         self.var.gaugeLabel = {key: "G" + str(key) + ("_" + names[i] if i < len(names) else "") for i, key in enumerate(keys)}
+        if self.var.gaugeAll:
+            self.var.gaugeLabel = {1: "All"}
         # gauges as global attribute "Gauges" of the netCDF output: name, x, y (same order as the keys) and upstream area [km2]
+        # (Gauges = all: area of the mask)
         gaugesNetcdf.clear()
         for i, key in enumerate(keys):
-            gaugesNetcdf.append([self.var.gaugeLabel[key], self.var.outpoints[2 * i], self.var.outpoints[2 * i + 1], self.var.UpArea[self.var.sampleAdresses[key]] / 1e6])
+            area = np.sum(self.var.cellArea) if self.var.gaugeAll else self.var.UpArea[self.var.sampleAdresses[key]]
+            gaugesNetcdf.append([self.var.gaugeLabel[key], self.var.outpoints[2 * i], self.var.outpoints[2 * i + 1], area / 1e6])
 
         # check if catchment area calculation is necessary (areaavg, areasum or WaterCycle output)
         calcCatch = False
@@ -324,10 +345,13 @@ class outputTssMap(object):
             self.var.catchZero = {}
 
             for key in sorted(self.var.sampleAdresses):
-                outp = globals.inZero.copy()
-                outp[self.var.sampleAdresses[key]] = key
-
-                self.var.evalCatch[key] = catchment1(self.var.dirshort, outp)
+                if self.var.gaugeAll:
+                    # Gauges = all: every cell of the mask (every cell flows to one of the outlets)
+                    self.var.evalCatch[key] = np.full(maskinfo['mapC'][0], key, dtype=np.int64)
+                else:
+                    outp = globals.inZero.copy()
+                    outp[self.var.sampleAdresses[key]] = key
+                    self.var.evalCatch[key] = catchment1(self.var.dirshort, outp)
                 self.var.catcharea[key] = np.bincount(self.var.evalCatch[key], weights=self.var.cellArea)[key]
                 self.var.catchIndex[key] = np.flatnonzero(self.var.evalCatch[key] == key)
                 self.var.catchZero[key] = np.zeros(len(self.var.catchIndex[key]), dtype=np.int64)
@@ -581,6 +605,14 @@ class outputTssMap(object):
                     self.outvarparsed[entry[1]] = parseoutvar(entry[1])
 
 
+    def pointvalue(self, map, key):
+        """
+        Value of gauge key: map at the gauge cell; Gauges = all: sum over all outlets of the mask (gaugeOutlets)
+        """
+        if key in self.var.gaugeOutlets:
+            return map[self.var.gaugeOutlets[key]].sum()
+        return map[self.var.sampleAdresses[key]]
+
     def cellcoords(self, cells):
         """
         x, y of the cell centres (model projection) of compressed cell indices: [x1, y1, x2, y2, ...]
@@ -800,7 +832,7 @@ class outputTssMap(object):
             """
 
             first = sorted(list(self.var.sampleAdresses))[0]
-            value = map[self.var.sampleAdresses[first]]
+            value = self.pointvalue(map, first)
             return value
 
         def checkifvariableexists(name, vari, space):
@@ -902,7 +934,7 @@ class outputTssMap(object):
             if areatype in ['areaavg','areasum']:
                 # weights calculated once and used for all gauges
                 weights = map * self.var.cellArea
-            adresses = points(expression)[0]
+            adresses, _, prefix = points(expression)
             for key in sorted(adresses):
                 if areatype in ['areaavg','areasum']:
                     # value from catchment
@@ -914,7 +946,7 @@ class outputTssMap(object):
                         else:
                             v = v / self.var.catcharea[key]
                 else: # from single cell (gauge or outlet of a water body)
-                   v = map[adresses[key]]
+                   v = self.pointvalue(map, key) if prefix == "G" else map[adresses[key]]
                 value.append(v)
             expression[3].append(value)
 
@@ -990,7 +1022,7 @@ class outputTssMap(object):
 
                     for k, key in enumerate(keys):
                         if weights is None:
-                            value[k].append(map[self.var.sampleAdresses[key]])
+                            value[k].append(self.pointvalue(map, key))
                         else:
                             value[k].append(catchsum(weights, key))
                 # end loop variables

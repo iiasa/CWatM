@@ -90,6 +90,26 @@ Or time series at specified points
 | projected grid) and upstream area [km2], separated by blanks; the gauges are separated by ";", e.g.
 | Gauges: G1_Lobith 51.8500 6.1400 161975.5; G2_Kaub 50.2500 7.7500 140664.4
 
+Whole mask map as one station: Gauges = all
+---------------------------------------------
+
+::
+
+   # water balance of the whole mask map (e.g. a region with several rivers or a coast)
+   Gauges = all
+
+| With *Gauges = all* (upper or lower case) the time series have one column *All* for the whole mask map:
+| - area sums and averages (OUT_TSS_AreaSum_..., OUT_TSS_AreaAvg_..., WaterCycle, WaterBalance) are taken over all cells of the mask
+| - values of a cell (OUT_TSS_Daily = discharge, discharge / avgdischarge in WaterCycle and WaterBalance) are the sum over all outlets:
+|   the cells with ldd = 5 after the river network is cut by the mask (last cell before the border of the mask, sea or endorheic sink).
+|   The discharge of such a cell is the outflow of the region. Values of a cell make only sense for discharge - for other
+|   variables use AreaSum or AreaAvg.
+| - xloc / yloc in the header and the netCDF attribute *Gauges*: the outlet with the largest upstream area
+|   (the area in the netCDF attribute is the area of the mask)
+| - the progress output with -l shows the sum over all outlets
+| *all* cannot be used together with other gauges (Error 185). *GaugesNames* is not used.
+| Water from inflow points (inflow = True) is not a column of WaterCycle / WaterBalance (the same as for a station).
+
 
 Or time series as a catchment sum or average
 ********************************************

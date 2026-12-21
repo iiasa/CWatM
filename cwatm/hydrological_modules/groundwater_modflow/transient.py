@@ -468,7 +468,8 @@ class groundwater_modflow:
             depth = self.grid.to_modflow(np.where(self.river_main, loadmap('chanDepth'), 0.), nanvalue=0,
                                          all_cells=True)
             drain = drain - np.where(self.lake_modflow > 0, 0., depth)
-        return np.maximum(drain, self.layer_boundaries[1] + 1.)
+            # change from 1 meter to 10 cm above bottom of first layer - reason - this is just drain height, not layer thickness
+        return np.maximum(drain, self.layer_boundaries[1] + 0.1)
 
     def river_drains(self):
         """
@@ -522,6 +523,7 @@ class groundwater_modflow:
         # specific_yield_coeff<n> (specific yield = poro * coefficient, default 1)
         self.permeability_vertical = self.optional_layers('permeability_vertical', self.permeability, 1e-6, 86400)
         self.specific_storage = self.optional_layers('specific_storage', 0.)
+        
         self.confined = self.optional_layers('confined', 1.)
         coefficient = self.optional_layers('specific_yield_coeff', 1.)
         self.specific_yield = self.porosity if coefficient is None else self.porosity * coefficient

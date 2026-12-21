@@ -104,6 +104,7 @@ def globalclear():
     flagmeteo.clear()
     meteofiles.clear()
     meteohandles.clear()
+    meteocuts.clear()
 
     initCondVarValue.clear()
     initCondVar.clear()
@@ -160,6 +161,7 @@ def calibclear():
     flagmeteo.clear()
     meteofiles.clear()
     meteohandles.clear()
+    meteocuts.clear()
 
     initCondVarValue.clear()
     initCondVar.clear()
@@ -244,6 +246,7 @@ inputcounter = {}
 flagmeteo = {}
 meteofiles = {}
 meteohandles = {} # open netCDF Dataset per meteo map: name -> [Dataset, file number]
+meteocuts = {}    # cut [row0, row1, col0, col1] per meteo file at mask resolution (readmeteodata, mapsscale=True)
 
 # Initial conditions
 initCondVarValue = []
