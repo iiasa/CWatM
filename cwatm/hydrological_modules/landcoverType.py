@@ -183,6 +183,7 @@ class landcoverType(object):
     totalSto                             Array         Total soil, snow, interception (+ seepage pond) storage of a cell       m    
     maxtopwater                          Array         maximum heigth of topwater                                              m    
     paddyFloodKC                         Array         Input, irrPaddy_floodKC (0.75), paddy flooded + irrigated if cropKC >   --   
+    paddyMaxPerc                         Array         Input, irrPaddy_maxPercolation (0.005), max percolation flooded paddy   m/day
     nonpaddyIrrKC                        Array         Input, irrNonPaddy_minKC (0.20), non-paddy irrigated if cropKC > this   --   
     totAvlWater                          Array         Field capacity minus wilting point in soil layers 1 and 2               m    
     fracGlacierCover                     Array         Fraction of glacier cover in a grid cell                                %    
@@ -686,6 +687,11 @@ class landcoverType(object):
         self.var.paddyFloodKC = 0.75
         if "irrPaddy_floodKC" in binding:
             self.var.paddyFloodKC = loadmap('irrPaddy_floodKC')
+        # maximum percolation from soil layer 3 to groundwater of flooded paddy fields [m/day] (puddled soil, plough pan)
+        # default 5 mm/day (before 2026-12 no limit: a high value, e.g. 1000, gives the old results)
+        self.var.paddyMaxPerc = 0.005
+        if "irrPaddy_maxPercolation" in binding:
+            self.var.paddyMaxPerc = loadmap('irrPaddy_maxPercolation')
         self.var.nonpaddyIrrKC = 0.20
         if "irrNonPaddy_minKC" in binding:
             self.var.nonpaddyIrrKC = loadmap('irrNonPaddy_minKC')

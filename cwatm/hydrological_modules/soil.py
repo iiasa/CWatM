@@ -196,6 +196,7 @@ class soil(object):
     adjRoot                              Array         Root fraction of soil layer 1, 2, 3 per land cover                      --   
     maxtopwater                          Array         maximum heigth of topwater                                              m    
     paddyFloodKC                         Array         Input, irrPaddy_floodKC (0.75), paddy flooded + irrigated if cropKC >   --   
+    paddyMaxPerc                         Array         Input, irrPaddy_maxPercolation (0.005), max percolation flooded paddy   m/day
     EWRef                                Array         potential evaporation rate from water surface                           m    
     availWaterInfiltration               Array         quantity of water reaching the soil after interception, more snowmelt   m    
     FrostDay                             Array         frost index in soil [degree days] based on Molnau and Bissel (1983, A   --   
@@ -759,6 +760,11 @@ class soil(object):
                 subperc3toGW = np.minimum(kUnSat3 * DtSub, availWater3) * (1 - saturated)
             else:
                 subperc3toGW = np.minimum(kUnSat3 * DtSub, availWater3)
+
+            # puddled soil (plough pan): limited percolation as long as the paddy fields are flooded
+            if coverType == 'irrPaddy':
+                subperc3toGW = np.where(self.var.cropKC[No] > self.var.paddyFloodKC,
+                                        np.minimum(subperc3toGW, self.var.paddyMaxPerc * DtSub), subperc3toGW)
 
             # Update water balance for all layers
             availWater1 = availWater1 - subperc1to2
