@@ -114,6 +114,7 @@ class waterdemand_wastewater(object):
     wwtEvap                              Array                                                                                 --   
     wwtInTreatment                       Array         get relevant reservoirs ids and their fill status. create an output st  --   
     wwtIdsOrdered                        List                                                                                  --   
+    wwtCell                              Array         Cell of each plant in the order of wwtIdsOrdered                        --   
     wwtVolC                              Array                                                                                 --   
     wwtTimeC                             Array                                                                                 --   
     toResManageC                         Array                                                                                 --   
@@ -125,6 +126,9 @@ class waterdemand_wastewater(object):
     poolVolume_extensive                 Array         Volume for an extnesive treatement pool in extensive systems (AI)       --   
     wwtSurfaceAreaC                      Array         Calculate surface area of treatment pools for evaporation (AI)          --   
     extensive_counter                    Array                                                                                 --   
+    wwtPoolsInit                         Array         Number of treatment pools of each plant for the init file (0: no plant) --   
+    wwtStorageInit                       Array         Water in the treatment pools for the init file [3 pools, cells]         m3   
+    wwtPoolDaysInit                      Array         Days of the water in the treatment pools for the init file [3, cells]   days 
     wwtResIDTemp_compress                Array                                                                                 --   
     wwtResIDC                            Array         do not alow reservoir use if their type ids is zero (e.g., wetland) or  --   
     wwtResTypC                           Array                                                                                 --   
@@ -187,8 +191,12 @@ class waterdemand_wastewater(object):
             self.var.wwtOverflow = loadmap('wwtOverflow').astype(np.int64) 
 
             
-            # Initiate WWTP Storage
+            # Initiate WWTP Storage: empty or from the init file
             self.var.wwtStorage = {}
+            self.var.extensive_counter = {}
+            # number of treatment pools in extensive systems (treatment days >= 2), the other ones have 1
+            self.var.noPools_extensive = 3
+            self.loadStorage()
             
             ## Setup wastewater treatment facilities
             # load collection area
@@ -240,6 +248,74 @@ class waterdemand_wastewater(object):
             # move storage, add to treatment, release water to output
             
     
+    def activeRow(self, wwtid, year):
+        """
+        First row of Wastewater_def of a plant which is valid in this year: start <= year and (no end or end >= year).
+
+        Parameters
+        ----------
+        wwtid : int
+            ID of the wastewater treatment plant
+        year : int
+            year
+
+        Returns
+        -------
+        int or None
+            row, None: the plant is not in operation (not built yet or already closed)
+        """
+        tmp = self.var.wwt_def[wwtid]
+        for r in range(tmp.shape[0]):
+            if tmp[r][0] <= year and (np.isnan(tmp[r][1]) or tmp[r][1] >= year):
+                return r
+        return None
+
+    def loadStorage(self):
+        """
+        Water in the treatment pools: names for the init file and values from it (load_initial).
+        dynamic_init uses it on the first day like the storage of the year before.
+        Init file without these maps (older version): warning, the plants start empty.
+        """
+        maxPools = self.var.noPools_extensive
+        self.var.wwtPoolsInit = globals.inZero.copy()
+        self.var.wwtStorageInit = np.tile(globals.inZero, (maxPools, 1))
+        self.var.wwtPoolDaysInit = np.tile(globals.inZero, (maxPools, 1))
+
+        # variables of the init file (written in initcondition)
+        initCondVar.append("wwtPools")
+        initCondVarValue.append("wwtPoolsInit")
+        for i in range(maxPools):
+            initCondVar.extend(["wwtStorage_" + str(i + 1), "wwtPoolDays_" + str(i + 1)])
+            initCondVarValue.extend(["wwtStorageInit[" + str(i) + "]", "wwtPoolDaysInit[" + str(i) + "]"])
+
+        # no warning if the maps are missing and no plant is in operation in the first year
+        active = any(self.activeRow(wwtid, dateVar['dateBegin'].year) is not None for wwtid in self.var.wwtC)
+        pools = self.var.load_initial("wwtPools", warn=active)
+        if not isinstance(pools, np.ndarray):
+            return
+        storage = [self.var.load_initial("wwtStorage_", number=i + 1) for i in range(maxPools)]
+        days = [self.var.load_initial("wwtPoolDays_", number=i + 1) for i in range(maxPools)]
+        for cell in self.var.decompress_WWT[0]:
+            number = int(pools[cell])
+            if number > 0:
+                wwtid = self.var.wwtID[cell]
+                self.var.wwtStorage[wwtid] = np.array([storage[i][cell] for i in range(number)])
+                self.var.extensive_counter[wwtid] = np.array([days[i][cell] for i in range(number)])
+
+    def saveStorage(self):
+        """
+        Water in the treatment pools as maps for the init file (initcondition), at the cell of each plant.
+        """
+        self.var.wwtPoolsInit[:] = 0.
+        self.var.wwtStorageInit[:] = 0.
+        self.var.wwtPoolDaysInit[:] = 0.
+        for wwtid in self.var.wwtStorage:
+            cells = self.var.wwtID == wwtid
+            self.var.wwtPoolsInit[cells] = len(self.var.wwtStorage[wwtid])
+            for i in range(len(self.var.wwtStorage[wwtid])):
+                self.var.wwtStorageInit[i][cells] = self.var.wwtStorage[wwtid][i]
+                self.var.wwtPoolDaysInit[i][cells] = self.var.extensive_counter[wwtid][i]
+
     def dynamic_init(self):
         """
         Initialize annual wastewater treatment plant configurations and storage systems.
@@ -283,19 +359,18 @@ class waterdemand_wastewater(object):
         
         # get ordered wwt IDS for iteration
         wwtIds = self.var.wwtC.copy()
-        resKeys = [k  for  k in self.var.wastewater_to_reservoirs.keys()]
+        # (only plants in the mask: the sewage of plants outside is exported, collectWtr2Export)
+        resKeys = [k for k in self.var.wastewater_to_reservoirs.keys() if k in self.var.wwtC]
         self.var.wwtIdsOrdered = resKeys + (wwtIds[np.isin(wwtIds, resKeys, invert = True)].tolist())
         annual_mask = []
         annual_wwtpIdx = []
         for wwtid in self.var.wwtIdsOrdered:
-            tmp = self.var.wwt_def[wwtid]
-            # first instance (row) of the WWTP ID which is valid in this year: start <= year and (no end or end >= year)
-            # none (not built yet or already closed): the WWTP is not used this year
+            # row of the WWTP ID which is valid in this year, none (not built yet or already closed): not used this year
             # exactly one entry per WWTP ID, so annual_mask and annual_wwtpIdx stay in the order of wwtIdsOrdered
             # (before: a WWTP whose last instance was already closed got no entry -> lists shifted or index error)
-            valid = [r for r in range(tmp.shape[0]) if tmp[r][0] <= year and (np.isnan(tmp[r][1]) or tmp[r][1] >= year)]
-            annual_mask.append(len(valid) > 0)
-            annual_wwtpIdx.append(valid[0] if valid else np.nan)
+            row = self.activeRow(wwtid, year)
+            annual_mask.append(row is not None)
+            annual_wwtpIdx.append(np.nan if row is None else row)
 
         self.var.wwtIdsOrdered = np.array(self.var.wwtIdsOrdered)[annual_mask].tolist()
         annual_wwtpIdx = np.array(annual_wwtpIdx)[annual_mask]
@@ -338,14 +413,15 @@ class waterdemand_wastewater(object):
         self.var.minHRTC = np.array(self.var.minHRTC)
         self.var.toResManageC = np.array(self.var.toResManageC)
         self.var.wwtIdsOrdered = np.array(self.var.wwtIdsOrdered)
+        # cell of each plant: wwtIdsOrdered has another order than the map (wwtC), and only the plants in operation
+        self.var.wwtCell = np.array([self.var.decompress_WWT[0][self.var.wwtC == wwtid][0] for wwtid in self.var.wwtIdsOrdered],
+                                    dtype=np.int64)
        
         
         ### Extensive WWTP ####
         # Identify extensive systems - if timeLag >= 2
         self.var.extensive = self.var.wwtTimeC >= 2
-        # number of days to fill a treatement pool in extensive systems - default no. of pools: 3
-        self.var.noPools_extensive = 3
-        
+        # number of days to fill a treatement pool in extensive systems - default no. of pools: 3 (noPools_extensive)
         daysToFill_extensive = self.var.wwtTimeC / self.var.noPools_extensive
         # Volume for an extnesive treatement pool in extensive systems
         self.var.poolVolume_extensive = self.var.wwtVolC * daysToFill_extensive
@@ -359,31 +435,33 @@ class waterdemand_wastewater(object):
         # It aims to handle cases where technology chnages - e.g., from 30 days to 20 days treatment, or from 2 days to 1 day.
         # In that case all water are being allocated to the last treatment pool, so they will be released next (this may result in a "big" sudden release of treated wastewater).
         
-        priorStorage = False
-        if not len(self.var.wwtStorage) == 0:
-            priorStorage = True
-            wwtStroage_last = self.var.wwtStorage.copy()
-            
+        # days of the water in the treatment pools (extensive_counter): its own list, kept like the storage
+        wwtStorage_last = self.var.wwtStorage
+        counter_last = self.var.extensive_counter
+
+        # water left in plants which are closed now: goes to their overflow point (dynamic)
+        self.var.wwtClosedStorage = {wwtid: np.nansum(wwtStorage_last[wwtid]) for wwtid in wwtStorage_last
+                                     if wwtid not in self.var.wwtIdsOrdered}
+
         # create storage variable
         self.var.wwtStorage = {}
-        
-        
+        self.var.extensive_counter = {}
+
         # extensive wastewater treatement facilites have less pools than days
         timeForStorage = np.where(self.var.extensive,  self.var.noPools_extensive, self.var.wwtTimeC)
         for i in range(self.var.wwtIdsOrdered.shape[0]):
             wwtid = self.var.wwtIdsOrdered[i]
             self.var.wwtStorage[wwtid] = [0] * int(timeForStorage[i])
-            if priorStorage:
-                if np.isin(wwtid, wwtStroage_last.keys()):
-                    l_new = len(self.var.wwtStorage[wwtid])
-                    l_old = len(wwtStroage_last[wwtid])
-                    if l_new == l_old:
-                        self.var.wwtStorage[wwtid] = wwtStroage_last[wwtid]
-                    else:
-                        self.var.wwtStorage[wwtid] = (self.var.wwtStorage[wwtid] + 1) * (1 / l_new) * sum(wwtStroage_last[wwtid])
-            
-            
-        self.var.extensive_counter = self.var.wwtStorage.copy()
+            self.var.extensive_counter[wwtid] = [0] * int(timeForStorage[i])
+            if wwtid in wwtStorage_last:
+                if len(wwtStorage_last[wwtid]) == int(timeForStorage[i]):
+                    self.var.wwtStorage[wwtid] = wwtStorage_last[wwtid]
+                    self.var.extensive_counter[wwtid] = counter_last[wwtid]
+                else:
+                    # other number of pools: all water in the last pool, its treatment time is over -> released next
+                    self.var.wwtStorage[wwtid][-1] = np.nansum(wwtStorage_last[wwtid])
+                    self.var.extensive_counter[wwtid][-1] = self.var.wwtTimeC[i]
+
         #print(self.var.wwtStorage)
         #print(np.array(self.var.wwtStorage))
         #print(np.nansum(np.array(self.var.wwtStorage), axis = 1))
@@ -432,7 +510,6 @@ class waterdemand_wastewater(object):
             self.dynamic_init()
         
         # set daily overflow to zero - prevent double counting 
-        ### A PROBLEM OCCURS: in the result it seems that thse two variables are zero at the first day of each year - is it possible that the model initializes every year?
         overflow_temp =  globals.inZero.copy()  
         self.var.wwtSentToRes = globals.inZero.copy()
 
@@ -452,7 +529,19 @@ class waterdemand_wastewater(object):
         self.var.wwtExportedCollected = collection2ExportAreaMask * self.var.wwtSewerCollection * self.var.cellArea
         
         self.var.wwtInTreatment =  globals.inZero.copy()
-        
+
+        # values of each plant: 0 for plants which are not in operation (before: the values of their last day)
+        for values in [self.var.wwtSewerCollectedC, self.var.wwtSewerTreatedC, self.var.wwtExportedTreatedC,
+                       self.var.wwtSewerToTreatmentC, self.var.wwtSewerOverflowC, self.var.wwtSewerResOverflowC,
+                       self.var.wwtTreatedOverflowC, self.var.wwtEvapC]:
+            values[:] = 0.
+
+        # plants not in operation (not built yet or closed): the collected sewage goes untreated to the overflow point,
+        # on the first day after the closing also the water left in the treatment pools
+        for wwt_id in self.var.wwtC[~np.isin(self.var.wwtC, self.var.wwtIdsOrdered)]:
+            collected = np.nansum(np.where(self.var.wwtColArea == wwt_id, self.var.wwtSewerCollection * self.var.cellArea, 0.))
+            overflow_temp += np.where(self.var.wwtOverflow == wwt_id, collected + self.var.wwtClosedStorage.pop(wwt_id, 0.), 0.)
+
         for wwt_id in self.var.wwtIdsOrdered:
             idIndex = np.where(self.var.wwtIdsOrdered == wwt_id)[0].item()
             # check year established
@@ -490,7 +579,7 @@ class waterdemand_wastewater(object):
             # calculate toTreatment [m3]
             self.var.wwtSewerToTreatmentC[idIndex] = np.maximum(self.var.wwtSewerCollectedC[idIndex] - self.var.wwtSewerOverflowC[idIndex], 0.)
             # calculate evaporation from treatment facilities - for daily
-            wwtEvapPool = self.var.wwtSurfaceAreaC[idIndex] * np.compress(self.var.compress_WWT, self.var.EWRef)[idIndex]
+            wwtEvapPool = self.var.wwtSurfaceAreaC[idIndex] * self.var.EWRef[self.var.wwtCell[idIndex]]
             wwtEvapArray = wwtEvapPool * self.var.wwtTimeC[idIndex]
             
             # restrict pool evaporation by sewer volume
@@ -681,16 +770,11 @@ class waterdemand_wastewater(object):
         # Total overflow output map [m3 to M]
         #self.var.wwtOverflowOutM = self.var.wwtOverflowOut / self.var.cellArea
         
-        # decompress results [m3]
-        np.put(self.var.wwtSewerCollected, self.var.decompress_WWT, self.var.wwtSewerCollectedC)
-        np.put(self.var.wwtSewerTreated, self.var.decompress_WWT, self.var.wwtSewerTreatedC)     
-        np.put(self.var.wwtSewerToTreatment, self.var.decompress_WWT, self.var.wwtSewerToTreatmentC)
-        np.put(self.var.wwtSewerOverflow, self.var.decompress_WWT, self.var.wwtSewerOverflowC) 
-        #np.put(self.var.wwtSewerResOverflow, self.var.decompress_LR, self.var.wwtSewerResOverflowC)
-        np.put(self.var.wwtSewerResOverflow, self.var.decompress_WWT, self.var.wwtSewerResOverflowC)
-        np.put(self.var.wwtTreatedOverflow, self.var.decompress_WWT, self.var.wwtTreatedOverflowC)   
-        np.put(self.var.wwtEvap, self.var.decompress_WWT, self.var.wwtEvapC)
-        np.put(self.var.wwtExportedTreated, self.var.decompress_WWT, self.var.wwtExportedTreatedC)
+        # decompress results [m3]: value of each plant at its cell, 0 for plants which are not in operation
+        for name in ['wwtSewerCollected', 'wwtSewerTreated', 'wwtSewerToTreatment', 'wwtSewerOverflow', 'wwtSewerResOverflow',
+                     'wwtTreatedOverflow', 'wwtEvap', 'wwtExportedTreated']:
+            vars(self.var)[name] = globals.inZero.copy()
+            vars(self.var)[name][self.var.wwtCell] = vars(self.var)[name + 'C'][:self.var.wwtCell.size]
         self.var.wwtSewerExported =  self.var.wwtExportedTreated + self.var.wwtExportedCollected
         if  checkOption('includeWaterBodies'):
             self.var.wwtSentToResC_LR = np.compress(self.var.compress_LR, self.var.wwtSentToRes)
@@ -710,4 +794,7 @@ class waterdemand_wastewater(object):
         
         # convert OverflowOut from m3 to m
         self.var.wwtOverflowOutM = self.var.wwtOverflowOut / self.var.cellArea
-        
+
+        # the init file is written on this day (initcondition)
+        if self.var.saveInit and dateVar['curr'] in dateVar['intInit']:
+            self.saveStorage()

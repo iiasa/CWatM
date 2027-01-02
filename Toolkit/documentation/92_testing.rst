@@ -23,7 +23,7 @@ Purpose
 
 A comprehensive pytest-based testing framework for the CWatM (Community Water Model) hydrological modeling system. This module provides automated testing capabilities for multiple model configurations, scenarios, and validation workflows including testing different settings files for different resolutions, different basins and different input and output options in order to make sure that CWatM is properly running after each change.
 | Folder: pytest
-| Program: test_cwatm3.py
+| Program: test_cwatm4.py
 | Requirement: libraries pytest and pytest-html
 | Optional: pip install pytest-codecov
 
@@ -31,11 +31,11 @@ A comprehensive pytest-based testing framework for the CWatM (Community Water Mo
 .. note:: 
 
     | Execute:
-    | pytest test_cwatm3.py --html=C:/work/CWATM/report1.html
-    | --settingsfile=cwatm_pytests_settings.ini  --cwatm=C:/work/CWATM/run_cwatm.py
+    | pytest test_cwatm4.py --html=C:/work/CWATM/report1.html
+    | --settingsfile=cwatm_pytests_settings4.ini  --cwatm=C:/work/CWATM/run_cwatm.py
     | Where:
     | --html=C:/work/CWATM/report1.html: results of test are written into this HTML file
-    | --settingsfile=cwatm_pytests_settings.ini: settings file to tell which tests are executed
+    | --settingsfile=cwatm_pytests_settings4.ini: settings file to tell which tests are executed
     | --cwatm=C:/work/CWATM/run_cwatm.py: executable of CWatM
 
 Test Types and Execution Modes
@@ -83,7 +83,7 @@ CWatM can be run with different resolutions, different basins, and different opt
 Code Quality and Standards
 --------------------------
 
-The test_cwatm3.py module has been enhanced with:
+The test_cwatm4.py module has been enhanced with:
 
 - PEP 8 Compliance: Code formatted according to Python PEP 8 standards with 120-character line limit
 - Comprehensive Documentation: All functions documented using numpydoc format with detailed parameter descriptions
@@ -94,12 +94,12 @@ Usage Examples
 --------------
 Basic execution with HTML reporting:
 
-.. note:: pytest test_cwatm3.py --html=pytest_report_cwatm.html --settingsfile=cwatm_pytests_settings.ini --cwatm=../run_cwatm.py
+.. note:: pytest test_cwatm4.py --html=pytest_report_cwatm.html --settingsfile=cwatm_pytests_settings4.ini --cwatm=../run_cwatm.py
 
 
 Extended execution with code coverage:
 
-.. note:: pytest test_cwatm3.py --html=pytest_report_cwatm.html --cov=cwatm --cov-report=xml --settingsfile=cwatm_pytests_settings.ini --cwatm=../run_cwatm.py
+.. note:: pytest test_cwatm4.py --html=pytest_report_cwatm.html --cov=cwatm --cov-report=xml --settingsfile=cwatm_pytests_settings4.ini --cwatm=../run_cwatm.py
 
 
 The framework provides robust validation for CWatM hydrological model testing across multiple scenarios, ensuring model reliability and consistency across different configurations and use cases.
@@ -112,8 +112,8 @@ Files and folders
 - init:		Folder for CWatM warm-start files
 - settings:	Folder with settings templates and created settings files e.g. Settings/30min/global_30min/settings_global_30min.ini
 - metaNetcdf.xml: xml file with metadata for NetCDF files
-- test_cwatm3.py, conftest.py, pytest.ini:		Program files
-- cwatm_pytests_settings.ini:		List of tests (settings templates and the changes for each test)
+- test_cwatm4.py, conftest.py, pytest.ini:		Program files
+- cwatm_pytests_settings4.ini:		List of tests (settings templates and the changes for each test)
 
 Testing CWatM
 -------------
@@ -132,7 +132,7 @@ This report shows an overview of passed, failed and skipped test and the details
 Figure 1: Screenshot of a test report page
 
 
-The pytest settings file pytest/cwatm_pytests_settings.ini:
+The pytest settings file pytest/cwatm_pytests_settings4.ini:
 
-.. literalinclude:: ../../pytest/cwatm_pytests_settings.ini
+.. literalinclude:: ../../pytest/cwatm_pytests_settings4.ini
     :linenos:

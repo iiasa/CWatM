@@ -336,6 +336,8 @@ class landcoverType(object):
             self.var.capriseindex = globals.inZero.copy()
         self.var.leakageIntoGw = globals.inZero.copy()
         self.var.leakageIntoRunoff = globals.inZero.copy()
+        # leakage of lakes and reservoirs into the groundwater (MODFLOW): stays 0 without water bodies in the mask
+        self.var.lakebedExchangeM = globals.inZero.copy()
         self.var.availableArableLand = globals.inZero.copy()
 
         # make land cover change from year to year or fix it to 1 year
@@ -612,8 +614,8 @@ class landcoverType(object):
         self.var.arnoBetaOro = self.var.arnoBetaOro + loadmap('arnoBeta_add')
         self.var.arnoBetaOro = np.minimum(1.2, np.maximum(0.01, self.var.arnoBetaOro))
 
-        # rootFrac = False in the settings: root fraction of each layer from the layer depth
-        rootFracByDepth = 'rootFrac' in binding and not checkOption('rootFrac')
+        # rootFrac = False in [OPTIONS]: root fraction of each layer from the layer depth
+        rootFracByDepth = 'rootFrac' in option and not checkOption('rootFrac')
 
         i = 0
         for coverType in self.var.coverTypes[:4]:
@@ -1101,7 +1103,7 @@ class landcoverType(object):
                     # gave cell 0)
                     pos = self.lakePos
                     typ = self.var.waterBodyTypTemp[self.lakeOutlet][pos]
-                    isLake = typ == 1
+                    isLake = (typ == 1) | (typ == 6)  # wetlands (type 6) are calculated as lakes
                     isRes = (typ != 0) & ~isLake
                     lakestor_id = np.copy(self.var.lakeStorage)
                     resstor_id = np.copy(self.var.resStorage)
@@ -1109,7 +1111,7 @@ class landcoverType(object):
                     resstor_id[self.lakeCells[isRes]] = (self.var.resStorage[self.lakeOutlet] / self.lakeArea)[pos[isRes]]
 
                     # Gathering lakes and reservoirs in the same array
-                    lakeResStorage = np.where(self.var.waterBodyTypTemp == 0, 0., np.where(self.var.waterBodyTypTemp == 1, lakestor_id, resstor_id))  # in meter
+                    lakeResStorage = np.where(self.var.waterBodyTypTemp == 0, 0., np.where(np.isin(self.var.waterBodyTypTemp, (1, 6)), lakestor_id, resstor_id))  # in meter
 
                     minlake = np.maximum(0., 0.98 * lakeResStorage)  # reasonable but arbitrary limit
 

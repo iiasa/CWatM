@@ -737,11 +737,12 @@ class waterdemand_surfacewater(object):
         # demand and storage in m3: the cells around a lake have different areas (lat/lon grid),
         # before 2026-11 summed in m and compared with storage / outlet cell area (S1)
         remainNeedBig = self.var.waterBodyBufferIndex.total(remainNeed0 * self.var.cellArea)
-        remainNeedBigC = np.compress(self.var.compress_LR, remainNeedBig)
+        # restricted reservoirs (wastewater reuse) have no buffer here (= class 0: all cells away from lakes) -> no demand
+        remainNeedBigC = np.where(self.var.resId_restrictedC > 0, 0., np.compress(self.var.compress_LR, remainNeedBig))
 
-        # Storage of a big lake [m3]
+        # Storage of a big lake [m3], wetlands (type 6) are calculated as lakes (lakes_reservoirs.py)
         lakeResStorageC = np.where(self.var.waterBodyTypCTemp == 0, 0.,
-                                   np.where(self.var.waterBodyTypCTemp == 1, self.var.lakeStorageC,
+                                   np.where(np.isin(self.var.waterBodyTypCTemp, (1, 6)), self.var.lakeStorageC,
                                             self.var.reservoirStorageM3C))
 
         minlake = np.maximum(0., 0.98 * lakeResStorageC)  # reasonable but arbitrary limit
@@ -1113,7 +1114,7 @@ class waterdemand_surfacewater(object):
 
         From the netCDF Reservoir_releases (day of year), for the wastewater reservoirs (wwt=True) from the map
         wwt_reservoir_releases (limited to 0..1), from the reservoir Excel sheet (reservoir_supply, 0.03 for the
-        reservoirs without a release ratio) or 0.03.
+        reservoirs without a value in this sheet) or 0.03.
         """
         if 'Reservoir_releases' in binding:
             day_of_year = dateVar['currDate'].timetuple().tm_yday
@@ -1122,8 +1123,8 @@ class waterdemand_surfacewater(object):
             return np.maximum(np.minimum(loadmap('wwt_reservoir_releases'), 1.), 0.) + globals.inZero.copy()
         if self.var.reservoir_releases_excel_option:
             fraction = globals.inZero.copy()
-            fractionC = np.where(self.var.lakeResStorage_release_ratioC > -1,
-                                 self.var.reservoir_supply[dateVar['doy'] - 1], 0.03)
+            supplyC = self.var.reservoir_supply[dateVar['doy'] - 1]
+            fractionC = np.where(supplyC > -1, supplyC, 0.03)
             np.put(fraction, self.var.decompress_LR, fractionC)
             return fraction
         return 0.03 + globals.inZero.copy()

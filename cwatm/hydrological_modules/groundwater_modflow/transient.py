@@ -1,6 +1,7 @@
 # Purpose: MODFLOW coupling module integrating external groundwater simulation with CWatM.
 # Manages bidirectional data exchange between surface and groundwater models.
 # Supports transient groundwater simulation with dynamic surface-groundwater interaction.
+import multiprocessing
 import numpy as np
 import os
 
@@ -190,7 +191,7 @@ class groundwater_modflow:
     def available_storage(self, head):
         """
         Groundwater storage of each layer that can be pumped (m water, nlay x nrow x ncol), as in Dor's version: the
-        storage above the minimum saturated fraction availableGWStorageFraction (water_table_limit_for_pumping) of the
+        storage above the minimum saturated fraction availableGWStorageFraction (water_table_min_saturated_fraction) of the
         layer, in the cells with wells (self.wells); specific storage term as in storage()
         """
         top, bottom = self.layer_boundaries[:-1], self.layer_boundaries[1:]
@@ -250,6 +251,11 @@ class groundwater_modflow:
         self.ModFlow = functools.partial(ModFlowProcess, timeout=timeout)
         if not setting_bool('modflow_subprocess', True):
             self.ModFlow = ModFlowSimulation
+        elif multiprocessing.current_process().daemon:
+            # CWatM in a worker of multiprocessing.Pool: Python does not allow it to start a child process
+            self.ModFlow = ModFlowSimulation
+            print_cwatm_warning("MODFLOW runs in the CWatM process (as with modflow_subprocess = False), because a worker of "
+                                "multiprocessing.Pool cannot start another process\n")
         # MODFLOW input files are reused if no input changed (hash), load_modflow_from_disk = False: always new
         self.load_from_disk = setting_bool('load_modflow_from_disk', True)
         # MODFLOW input files: binary (default) or text (modflow_text_input = True)
@@ -397,15 +403,21 @@ class groundwater_modflow:
     def pumping_wells(self, modflow_basin):
         """
         Wells of each layer (nlay, nrow, ncol): pump_location<n> > 0 (default: all active cells), the minimum saturated
-        fraction of each layer which is not pumped (water_table_limit_for_pumping);
+        fraction of each layer which is not pumped (water_table_min_saturated_fraction);
         returns the wells for MODFLOW (None without pumping)
         """
         # minimum saturated fraction kept in each layer (Dor's version, default 0.7): a value or a map at CWatM or
-        # ModFlow resolution. Before 2026-10: the usable fraction of the full storage (default 0.85)
+        # ModFlow resolution. The former key water_table_limit_for_pumping is the usable fraction: 1 - x
         self.var.availableGWStorageFraction = 0.7
-        if 'water_table_limit_for_pumping' in binding:
+        if 'water_table_min_saturated_fraction' in binding:
             self.var.availableGWStorageFraction = np.clip(
-                self.grid.property_map('water_table_limit_for_pumping'), 0, 0.98)
+                self.grid.property_map('water_table_min_saturated_fraction'), 0, 0.98)
+        elif 'water_table_limit_for_pumping' in binding:
+            self.var.availableGWStorageFraction = np.clip(
+                1 - self.grid.property_map('water_table_limit_for_pumping'), 0, 0.98)
+            print_cwatm_warning("Warning: water_table_limit_for_pumping is a former key (usable fraction x of the "
+                                "groundwater storage) and is converted to water_table_min_saturated_fraction = 1 - x. "
+                                "If your value is already the fraction to be kept, only rename the key")
         # wells: also without pumping for the available storage (water demand)
         shape = (self.nlay, self.grid.nrow, self.grid.ncol)
         location = self.optional_layers('pump_location', 1.)
@@ -612,12 +624,17 @@ class groundwater_modflow:
         # initializing arrays
         # capillary rise from MODFLOW - from the init file for a restart (used by the soil before MODFLOW runs)
         self.var.capillar = self.var.load_initial('capillar', default=globals.inZero.copy())
-        self.var.baseflow = globals.inZero.copy()
+        # baseflow also from the init file (used until the first MODFLOW run), warning only if modflow_timestep > 1
+        self.var.baseflow = self.var.load_initial('baseflow', default=globals.inZero.copy(), warn=self.var.modflow_timestep > 1)
 
         # sumed up groundwater recharge for the number of days
-        self.var.sumed_sum_gwRecharge = globals.inZero.copy()
+        # init file between two MODFLOW runs: the sums and the number of days since the last MODFLOW run go on
+        # (modfPumpingM: water_demand.initial)
+        self.var.sumed_sum_gwRecharge = self.var.load_initial('sumed_sum_gwRecharge', default=globals.inZero.copy(), warn=False)
+        self.var.modflow_days = self.var.load_initial('modflow_days', default=globals.inZero.copy(), warn=self.var.modflow_timestep > 1)
+        self.days_start = int(round(np.max(self.var.modflow_days)))
         # seepage scheme: capillary rise from the aquifer of the MODFLOW period (soil.py), extracted in modflow_run
-        self.var.sumed_capRiseFromAquifer = globals.inZero.copy()
+        self.var.sumed_capRiseFromAquifer = self.var.load_initial('sumed_capRiseFromAquifer', default=globals.inZero.copy(), warn=False)
         self.var.modflow_compteur = 0  # number of the MODFLOW run (water balance check file)
         # percentage discrepancy error of each MODFLOW run: (number of the MODFLOW run, date, error in %)
         self.var.modflowdiscrepancy = []
@@ -625,7 +642,7 @@ class groundwater_modflow:
         # observed groundwater depth and depth adjuster for layer_outputs (before 2026-11 read in soil.initial)
         if 'gw_depth_observations' in binding:
             self.var.gwdepth_observations = readnetcdfWithoutTime(cbinding('gw_depth_observations'),
-                                                                  value='Groundwater depth')
+                                                                  value='Groundwater depth', gaps=True)
         if 'gw_depth_sim_obs' in binding:
             self.var.gwdepth_adjuster = loadmap('gw_depth_sim_obs')
 
@@ -938,8 +955,8 @@ class groundwater_modflow:
         # Re-initializing the weekly (orbi-weekly, or monthly...) sum of groundwater pumping
         self.var.modfPumpingM = globals.inZero.copy()
         # Re-initializing the sum of recharge for the next MODFLOW run (as the pumping above)
-        self.var.sumed_sum_gwRecharge = 0
-        self.var.sumed_capRiseFromAquifer = 0
+        self.var.sumed_sum_gwRecharge = globals.inZero.copy()
+        self.var.sumed_capRiseFromAquifer = globals.inZero.copy()
 
     def dynamic(self):
         """
@@ -970,7 +987,10 @@ class groundwater_modflow:
         # of its period; before the first run (days 1 to modflow_timestep - 1): head and storage of the start,
         # capillary rise from the init file (or 0), baseflow 0. Before 2026-10-11 also on day 1: the first run had
         # one day of recharge and pumping for a step of modflow_timestep days, the second modflow_timestep - 1 days
-        if (dateVar['curr'] % self.var.modflow_timestep) == 0:
+        # days since the last MODFLOW run (0: MODFLOW runs today), a restart goes on with the days of the init file
+        days = (dateVar['curr'] + self.days_start) % self.var.modflow_timestep
+        self.var.modflow_days = globals.inZero + days
+        if days == 0:
             self.modflow_run()
 
         # WaterCycle output (water balance check): coupling buffer between CWatM and MODFLOW in m over the CWatM cell -
@@ -978,12 +998,12 @@ class groundwater_modflow:
         # MODFLOW run (not yet given to MODFLOW), capillary rise and rejected recharge of the last run for the
         # remaining days until the next run (soil and interflow use them each day before MODFLOW), baseflow of the
         # last run for the remaining days (runoff concentration uses it each day after MODFLOW)
-        remain = self.var.modflow_timestep - dateVar['curr'] % self.var.modflow_timestep
+        remain = self.var.modflow_timestep - days
         self.var.modflow_buffer = (self.var.sumed_sum_gwRecharge - self.var.modfPumpingM
                                    + remain * (self.var.capillar + self.var.rejected_recharge_previous_day)
                                    + (remain - 1) * self.var.baseflow)
         # recharge collected to other groundwater basins (collect_recharge): leaves on MODFLOW days only (m per day)
-        if dateVar['curr'] % self.var.modflow_timestep == 0:
+        if days == 0:
             self.var.gwRechargeExported_day = self.var.sum_gwRechargeExported * self.var.modflow_timestep
         else:
             self.var.gwRechargeExported_day = globals.inZero.copy()

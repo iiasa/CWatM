@@ -346,4 +346,6 @@ class runoff_concentration(object):
 
         # glacier melt and rain as m3
         if self.var.includeGlaciers:
-            self.var.runoff_m3 = self.var.runoff_m3 * (1-self.var.fracGlacierCover) + self.var.GlacierMelt + self.var.GlacierRain
+            self.var.runoff_m3 = self.var.runoff_m3 * (1-self.var.fracGlacierCover) + self.var.GlacierMelt
+            if not self.var.includeOnlyGlaciersMelt:
+                self.var.runoff_m3 = self.var.runoff_m3 + self.var.GlacierRain

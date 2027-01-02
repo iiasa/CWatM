@@ -129,7 +129,8 @@ def add_derived(df, opts):
     # directly (output of Total)
     # (runoff_m3: after the small lakes, which work without routing too - runoff is before them)
     if not opts.get("includeRouting", True):
-        df["Q_m3"] = (z("runoff_m3") if "runoff_m3" in df.columns else z("runoff")) + df["glacier"] + z("returnFlow")
+        # runoff_m3 already has the glacier water (runoff_concentration.py)
+        df["Q_m3"] = (z("runoff_m3") if "runoff_m3" in df.columns else z("runoff") + df["glacier"]) + z("returnFlow")
     # abstraction taken from the lakes (WaterBalance csv: at the outlet, incl. canal leakage), else the users' abstraction
     # (cells around the lakes / command areas) + canal leakage; lake water for users outside the catchment (< 0: users
     # of the catchment get water of lakes outside)
@@ -204,12 +205,14 @@ def check(csvfile, tol=1e-3, opts=None):
             fout = sum((z(n) for n in b["Out"]), pd.Series(0., index=df.index)).iloc[1:]
             ds = sum((z(n) for n in b["S"]), pd.Series(0., index=df.index)).diff().iloc[1:]
             res = fin - fout - ds
-            In = fin.sum()
-            reason = info_reason(name, modflow, opts)
-            closed = abs(res.sum()) <= tol * abs(In)
+            # skipna=False: a missing value (NaN) in the csv gives NaN = NOT CLOSED, it is not left out of the sum
+            In = fin.sum(skipna=False)
+            total = res.sum(skipna=False)
+            reason = info_reason(name, modflow, opts) if np.isfinite(total) else ""
+            closed = abs(total) <= tol * abs(In)
             status = "closed" if closed else ("info" if reason else "NOT CLOSED")
-            rows.append(dict(station=label, box=name, In_mm=In * to_mm, Out_mm=fout.sum() * to_mm, dS_mm=ds.sum() * to_mm,
-                             residual_mm=res.sum() * to_mm, rel=res.sum() / In if In else np.nan,
+            rows.append(dict(station=label, box=name, In_mm=In * to_mm, Out_mm=fout.sum(skipna=False) * to_mm,
+                             dS_mm=ds.sum(skipna=False) * to_mm, residual_mm=total * to_mm, rel=total / In if In else np.nan,
                              maxdaily_mm=res.abs().max() * to_mm, status=status, note=reason if not closed else "",
                              days=(df.index[-1] - df.index[0]).days, area_km2=area / 1e6))
     return pd.DataFrame(rows)

@@ -12,6 +12,7 @@ as with ModFlowSimulation.
 
 import multiprocessing
 import os
+import time
 
 from cwatm.management_modules import globals
 from cwatm.management_modules.messages import CWATMError
@@ -28,13 +29,16 @@ def stop_running():
         p.close()
 
 
-def _child(conn, working_directory, args, kwargs):
+def _child(conn, working_directory):
     """
     Child process: create ModFlowSimulation (loads libmf6) and run the commands sent by ModFlowProcess
 
     Answers ('ok', values), or ('error', header, message) for a Python error
     """
     try:
+        # the process is running: ModFlowProcess sends the arguments (with the arrays) after this answer
+        conn.send(('ok', None))
+        args, kwargs = conn.recv()
         sim = ModFlowSimulation(*args, **kwargs)
         conn.send(('ok', sim.head.copy()))
         while True:
@@ -107,11 +111,14 @@ class ModFlowProcess:
         context = multiprocessing.get_context('spawn')
         self.conn, child_conn = context.Pipe()
         self.process = context.Process(target=_child, daemon=True,
-                                       args=(child_conn, self.working_directory, (name, folder, path_mf6dll), kwargs))
+                                       args=(child_conn, self.working_directory))
         self.process.start()
         # the parent keeps only its own end, so recv() gets EOFError when the child process ends
         child_conn.close()
         _running.append(self)
+        # the arrays are sent after the first answer: start() with big arrays waits forever if the process ends at once
+        self._receive('start of the MODFLOW process')
+        self._send((name, folder, path_mf6dll), kwargs)
         self.head = self._receive('initialize')
 
     def _send(self, command, values):
@@ -125,22 +132,26 @@ class ModFlowProcess:
         """Wait for the answer of the child process, raise a CWatM error if MODFLOW failed or did not answer in time"""
         if 'currDatestr' in globals.dateVar:
             task += " (" + globals.dateVar['currDatestr'] + ")"
-        # poll: True if there is an answer or the child process has ended, False after timeout seconds
-        try:
-            answered = self.conn.poll(self.timeout)
-        except OSError:
-            answered = True
+        # wait in steps of 1 second: on Windows poll does not notice a process which ended during its start
+        answer = None
+        answered = False
+        end = time.monotonic() + self.timeout if self.timeout else float('inf')
+        while not answered and time.monotonic() < end:
+            alive = self.process.is_alive()
+            try:
+                if self.conn.poll(min(1, max(end - time.monotonic(), 0))):
+                    answer = self.conn.recv()
+                    answered = True
+            except (EOFError, OSError):
+                answered = True
+            # process has ended without an answer
+            answered = answered or not alive
         if not answered:
             self.process.terminate()
             self.close()
             msg = "Error 315: MODFLOW did not finish " + task + " within " + str(self.timeout) + " seconds - the MODFLOW process is stopped\n"
             msg += "If MODFLOW is only slow: use a larger modflow_timeout in [GROUNDWATER_MODFLOW] (0: no limit)\n"
             raise CWATMError(msg + mf6_error_text(self.working_directory))
-        try:
-            answer = self.conn.recv()
-        except (EOFError, OSError):
-            answer = None
-        # raised outside of except, so EOFError is not printed as reason
         if answer is None:
             self.close()
             code = self.process.exitcode
@@ -148,6 +159,9 @@ class ModFlowProcess:
             if code is not None and code > 255:
                 code = hex(code)
             msg = "Error 313: MODFLOW stopped with exit code " + str(code) + " in " + task
+            if task.startswith('start of'):
+                msg += "\nThe process ended before MODFLOW was loaded, e.g. not enough memory, or an own Python script "
+                msg += "which runs CWatM without: if __name__ == '__main__':"
             msg += "\n" + mf6_error_text(self.working_directory)
             raise CWATMError(msg)
         if answer[0] == 'error':

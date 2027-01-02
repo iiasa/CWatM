@@ -252,6 +252,11 @@ class routing_kinematic(object):
         self.var.chanGrad = np.maximum(loadmap('chanGrad'), loadmap('chanGradMin'))
         # Channel length [meters]
         self.var.chanLength = loadmap('chanLength').astype(np.float64)
+        # length 0: the water of this cell and from upstream would be lost
+        nolength = np.sum(~(self.var.chanLength > 0))
+        if nolength > 0:
+            msg = "Error 186: chanLength has to be > 0 in all cells of the mask map: " + str(nolength) + " cells are not\n"
+            raise CWATMError(msg)
         # Channel bottom width [meters]
         self.var.chanWidth = loadmap('chanWidth').astype(np.float64)
 
@@ -394,10 +399,10 @@ class routing_kinematic(object):
             # and again here)
             EWRefavgC = np.compress(self.var.compress_LR, self.var.waterBodyIndex.average(self.var.EWRef))
             openWaterEvapavgC = np.compress(self.var.compress_LR, self.var.waterBodyIndex.average(self.var.openWaterEvap[5]))
-            lakeAreaC = np.compress(self.var.compress_LR, self.var.lakeArea)
+            # lakeAreaC: area from the map, the reservoir Excel sheet or the wetlands (the map lakeArea has no Excel values)
             # evaporation for the whole lake for each routing step, compressed to the number of lakes
             self.var.evapWaterBodyC = np.maximum(0.0, self.var.lakeEvaFactorC * EWRefavgC - openWaterEvapavgC) * \
-                                      lakeAreaC / self.var.noRoutingSteps
+                                      self.var.lakeAreaC / self.var.noRoutingSteps
             # no channel evaporation in lake cells: lake cells have no channel (pits of the lake network),
             # the evaporation of a lake is evapWaterBodyC
             self.var.EvapoChannel = np.where(self.var.waterBodyID > 0, 0., self.var.EvapoChannel)

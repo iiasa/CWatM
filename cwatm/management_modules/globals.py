@@ -314,7 +314,7 @@ if platform1 is None:
 
 # ----------------------------------
 FlagName = ['quiet', 'veryquiet', 'loud',
-            'check', 'printtime', 'warranty', 'calib', 'warm', 'gui', 'maskmap', 'error']
+            'check', 'printtime', 'warranty', 'calib', 'warm', 'gui', 'maskmap', 'error', 'checkfiles']
 """list: Valid flag names for command-line argument parsing.
 Used by getopt to recognize valid command-line options."""
 
@@ -472,7 +472,7 @@ def globalFlags(setting, arg, settingsfile, Flags):
             Flags['veryquiet'] = True
         if o in ('-l', '--loud'):
             Flags['loud'] = True
-        if o in ('-c', '--check'):
+        if o in ('-c', '--check', '--checkfiles'):     # --checkfiles: former name of --check
             Flags['check'] = True
         if o in ('-t', '--printtime'):
             Flags['printtime'] = True

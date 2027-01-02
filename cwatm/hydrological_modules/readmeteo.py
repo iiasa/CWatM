@@ -770,12 +770,12 @@ class readmeteo(object):
 
 
         if self.var.includeGlaciers:
-            self.var.GlacierMelt = readmeteodata(self.var.glaciermeltMaps, dateVar['currDate'], addZeros=True, mapsscale = True, extendback = 1,glacier=True)
+            self.var.GlacierMelt = readmeteodata(self.var.glaciermeltMaps, dateVar['currDate'], addZeros=True, mapsscale = True, extendback = 1)
             # Glaciermelt and Glacierrain is preprocessed after OGGM to have a factor of 1.0
             # -> glacier melt is multiplied by the CwatM snow factor in calib_factors (after store_calib)
             # extendback -> if simulation starts earlier than first glacier map -> day of the year of first year is used
             if not self.var.includeOnlyGlaciersMelt:
-                self.var.GlacierRain = readmeteodata(self.var.glacierrainMaps, dateVar['currDate'], addZeros=True, mapsscale = True, extendback = 1, glacier=True)
+                self.var.GlacierRain = readmeteodata(self.var.glacierrainMaps, dateVar['currDate'], addZeros=True, mapsscale = True, extendback = 1)
 
         if Flags['check']:
 
@@ -851,11 +851,26 @@ class readmeteo(object):
                         # thermal index at the resolution of the base maps
                         self.var.thermalI = readnetcdf2('thermalIndexFile', dateVar['currDate'], "yearly", value="thermalindex", compress=True)
                     else:
-                        # thermal index on the grid of the meteo maps: cut the same window as the meteo maps
-                        # (see readmeteodata) and spread it to the base maps
+                        # coarser meteo maps: thermal index on the grid of the base maps or of the meteo maps, cut from its own coordinates
+                        filename = cbinding('thermalIndexFile')
                         thermalI = readnetcdf2('thermalIndexFile', dateVar['currDate'], "yearly", cut=False, value="thermalindex", compress=False)
-                        thermalI = thermalI[cutmapFine[2]:cutmapFine[3], cutmapFine[0]:cutmapFine[1]]
-                        self.var.thermalI = self.downscaling2(thermalI)
+                        # missing values of the file (the index is never negative)
+                        thermalI[(thermalI < 0) | (thermalI > 1e15)] = np.nan
+                        invcell = readCoordNetCDF(filename)[3]
+                        if samecellsize(maskmapAttr['invcell'], invcell):
+                            cut = mapattrNetCDF(filename)
+                            self.var.thermalI = compressArray(thermalI[cut[2]:cut[3], cut[0]:cut[1]])
+                        elif samecellsize(maskmapAttr['invcell'] / maskmapAttr['reso_mask_meteo'], invcell):
+                            cut = mapattrNetCDFMeteo(filename)
+                            # spread to the base maps
+                            self.var.thermalI = self.downscaling2(thermalI[cut[2]:cut[3], cut[0]:cut[1]])
+                        else:
+                            msg = "Error 107: Cell size of the thermal index is neither the one of the mask map nor of the meteo maps: " + filename + "\n"
+                            raise CWATMError(msg)
+                        nogap = np.count_nonzero(np.isnan(self.var.thermalI))
+                        if nogap > 0 and not Flags['check']:
+                            msg = "Error 106: " + filename + " has missing values at " + str(nogap) + " cells inside the mask map\n"
+                            raise CWATMError(msg)
 
             # wind, air pressure and humidity only if the PET method uses them (flags set in initial)
             if self.var.readWind:

@@ -63,10 +63,19 @@ def steady_state(gw, basin, head):
     constant_head = None
     chd = renamed_key('include_constant_head_steady_state', 'include_cosntant_head_steady_state')
     if chd is not None and returnBool(chd):
-        values = globals.inZero + loadmap('chd_boundary_map')
-        values = np.where(values == -9999, np.nan, values)
+        chd_absolute = setting_bool('chd_absolute')
+        # missing values of the map: no constant head (nan), not 0
+        values = loadmap('chd_boundary_map', compress=False, masked=True)
+        if not np.isscalar(values):
+            values = compressArray(values, zeros=np.nan)
+        values = globals.inZero + values
+        # chd_absolute: 0 or below is a head too (sea level), else only cells > 0 have a constant head
+        none = values == -9999 if chd_absolute else values <= 0
+        values = np.where(none, np.nan, values)
         constant_head = gw.grid.to_modflow(values, all_cells=True)
-        if not setting_bool('chd_absolute'):
+        # ModFlow cells outside the CWatM mask: no constant head
+        constant_head[gw.grid.modflow_covered_all.reshape(constant_head.shape) == 0] = np.nan
+        if not chd_absolute:
             constant_head = constant_head * top
         constant_head = np.where(np.isnan(constant_head), np.nan, np.maximum(constant_head, top))
 

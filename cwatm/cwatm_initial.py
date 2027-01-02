@@ -297,6 +297,8 @@ class CWATModel_ini(DynamicModel):
 
         # test if ModFlow coupling is used as defined in settings file
         self.var.modflow = checkOption('modflow_coupling',True)
+        # number of ModFlow layers: set in transient.initial, which is not called in the meteo run of a calibration (-k)
+        self.var.modflow_nlay = 0
 
         # stop run after snow calcualtion -> for snow calibration
         self.var.stopaftersnow = checkOption('stopaftersnow',True)

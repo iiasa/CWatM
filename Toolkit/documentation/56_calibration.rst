@@ -504,13 +504,13 @@ In order to get a long inflow time series for the inflow point (here:  Zhutuo), 
     SpinUp = 1/1/1996
     StepEnd =  31/12/2013
 
-Results is a time series from 1/1/1990 – 31/12/2013 in: discharge_daily.tss
+Results is a time series from 1/1/1990 – 31/12/2013 in: discharge_daily.csv
 
 Create an inflow file from the long timeseries of outlet(s)
 -----------------------------------------------------------
 
 * Create a folder ../inflow
-* Copy the  ../catchments/31_best/discharge_daily.tss to ../inflow/zhutuo.tss
+* Copy the  ../catchments/31_best/discharge_daily.csv to ../inflow/zhutuo.csv
 
 Create a downstream calibration settings (directories, templates etc.)
 ----------------------------------------------------------------------
@@ -547,8 +547,8 @@ Change the part of the settings.ini::
     # if InflowPoints is a map, this flag is to identify if it is global (False) or local (True)
     # observed or simulated input hydrographs as time series [cu m / s]
     # Note: that identifiers in time series have to correspond to InflowPoints
-    # can be several time series in one file or different files e.g. main.tss mosel.tss
-    QInTS = zhutuo.tss
+    # can be several time series in one file or different files e.g. main.csv mosel.csv
+    QInTS = zhutuo.csv
 
 **Test it!**
 

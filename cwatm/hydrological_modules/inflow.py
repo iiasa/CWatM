@@ -130,7 +130,7 @@ class inflow(object):
             if os.path.exists(inflowPointsMap):
                 # not compressed first: to see the points of the map which are outside the mask
                 inflowPointsAll = loadmap(where, compress=False, local=returnBool('InLocal'), masked=True)
-                inflowPoints = compressArray(inflowPointsAll, name=inflowPointsMap).astype(np.int64)
+                inflowPoints = compressArray(inflowPointsAll, name=inflowPointsMap, gaps=True).astype(np.int64)
             elif isNumbers and len(coord) % 2 == 0:
                 inflowPoints = valuecell(coord, inflowPointsMap)
             else:

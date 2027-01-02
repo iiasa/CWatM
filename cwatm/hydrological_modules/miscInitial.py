@@ -121,6 +121,8 @@ class miscInitial(object):
                       "Set gridSizeUserDefined = True in [OPTIONS] and give a map of the cell area in m2 with CellArea\n"
                 raise CWATMError(msg)
             self.var.cellArea = np.full(maskinfo['mapC'], maskmapAttr['cell'] ** 2)
+            # projection for the netCDF output: from the mask map (None if it has no variable crs)
+            projection['crs'] = loadcrs('MaskMap')
 
         # -----------------------------------------------------------------
         # Miscellaneous repeatedly used expressions for computational efficiency

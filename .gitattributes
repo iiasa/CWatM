@@ -1,0 +1,2 @@
+# zip / tar download from GitHub (git archive): fill the $Format:...$ placeholders in version.py with hash, date and refs
+cwatm/version.py export-subst

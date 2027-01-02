@@ -502,6 +502,7 @@ class snow_pysnowclim(object):
                                   self.var.snowModelvarsAll[sample].PackWater)
                                   / self.var.constSnowClim.WATERDENS)
 
+            self.var.SnowCoverS[sample] = SnowCoverS
             self.var.SnowCover += SnowCoverS / no
             # lost due to sublimation and win through condensation (condesation is negative here)
             snowE = (self.var.snowModelvarsAll[sample].Sublimation +

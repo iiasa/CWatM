@@ -192,8 +192,8 @@ class waterdemand_groundwater(object):
 
         if self.var.modflow:
             # groundwater storage that can be pumped: above the minimum saturated fraction of each layer
-            # (water_table_limit_for_pumping, groundwater_modflow/transient.py, Dor's version) - before 2026-10 no
-            # pumping if the storage was below (1 - water_table_limit_for_pumping) * full storage. Minus the pumping
+            # (water_table_min_saturated_fraction, groundwater_modflow/transient.py, Dor's version) - before 2026-10 no
+            # pumping if the storage was below (1 - former key water_table_limit_for_pumping) * full storage. Minus the pumping
             # of the days since the last MODFLOW run (modfPumpingM, modflow_timestep > 1: the available storage is
             # updated only by MODFLOW runs) - before 2026-10-11 each day could take the full available storage
             self.var.nonFossilGroundwaterAbs = np.minimum(

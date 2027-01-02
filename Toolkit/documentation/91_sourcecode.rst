@@ -60,7 +60,7 @@ are in the **management_modules** folder.
 
 		node [shape=circle,style=filled,fillcolor=Azure,fixedsize=true,width=1.0] miscInitial; initcondition; landcoverType; 
 
-		node [shape=circle,style=filled,fillcolor=lightblue,fixedsize=true,width=1.0]  readmeteo; inflow; interception; evaporationPot; evaporation; snow_frost; sealed_water; 
+		node [shape=circle,style=filled,fillcolor=lightblue,fixedsize=true,width=1.0]  readmeteo; inflow; interception; evaporationPot; evaporation; snow; sealed_water; 
 
 		node [shape=circle,style=filled,fillcolor=DodgerBlue,fixedsize=true,width=1.0]  soil; evaporation;capillarRise;groundwater;
 		
@@ -68,7 +68,7 @@ are in the **management_modules** folder.
         node [shape=circle,style=filled,fillcolor=MediumOrchid,fixedsize=true,width=1.0] water_demand; environmental_need, domestic, industry, irrigation, livestock
 
 		node [shape=circle,style=filled,fillcolor=RoyalBlue,fixedsize=true,width=1.0] routing_kinematic; runoff_concentration; lakes_reservoirs; lakes_res_small
-		node [shape=circle,style=filled,fillcolor=RoyalBlue,fixedsize=true,width=0.8] routing_sub; "t5.dll"
+		node [shape=circle,style=filled,fillcolor=RoyalBlue,fixedsize=true,width=0.8] routing_sub; "t6.dll"
 
 		cwatm_model -> dynamicModel[color=red,penwidth=3.5];
 		dynamicModel -> cwatm_initial[color=Tomato,penwidth=2.5];
@@ -82,7 +82,7 @@ are in the **management_modules** folder.
 		cwatm_initial -> inflow[color=RoyalBlue3];
 		cwatm_initial -> readmeteo[color=RoyalBlue3];
 		cwatm_initial -> evaporationPot[color=RoyalBlue3];
-		cwatm_initial -> snow_frost[color=RoyalBlue3];
+		cwatm_initial -> snow[color=RoyalBlue3];
 		cwatm_initial -> runoff_concentration[color=RoyalBlue3];
 		cwatm_initial -> lakes_reservoirs[color=RoyalBlue3];
 		cwatm_initial -> lakes_res_small[color=RoyalBlue3];
@@ -97,7 +97,7 @@ are in the **management_modules** folder.
 		cwatm_dynamic -> inflow[color=MidnightBlue];
 		cwatm_dynamic -> readmeteo[color=MidnightBlue];
 		cwatm_dynamic -> evaporationPot[color=MidnightBlue];
-		cwatm_dynamic -> snow_frost[color=MidnightBlue];
+		cwatm_dynamic -> snow[color=MidnightBlue];
 		cwatm_dynamic -> sealed_water[color=MidnightBlue];
 		cwatm_dynamic -> runoff_concentration[color=MidnightBlue];
 		cwatm_dynamic -> lakes_reservoirs[color=MidnightBlue];
@@ -120,8 +120,8 @@ are in the **management_modules** folder.
 
 		routing_kinematic -> lakes_reservoirs[color=MidnightBlue];
 		routing_kinematic -> routing_sub[color=MidnightBlue];
-		routing_kinematic -> "t5.dll"[color=MidnightBlue];
-		routing_sub -> "t5.dll"[color=MidnightBlue]
+		routing_kinematic -> "t6.dll"[color=MidnightBlue];
+		routing_sub -> "t6.dll"[color=MidnightBlue]
 	
 		cwatm_initial -> data_handling[penwidth=0.5, style=dashed, arrowsize =0];
 		readmeteo -> data_handling[penwidth=0.5, style=dashed, arrowsize =0]

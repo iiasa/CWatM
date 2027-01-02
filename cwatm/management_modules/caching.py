@@ -15,6 +15,7 @@
 # -------------------------------------------------------------------------
 
 import os
+import functools
 import importlib
 import netCDF4
 from cwatm.management_modules.messages import CWATMError
@@ -179,21 +180,35 @@ def ncappend(filename):
 def ncwriteclose(filename):
     """Close the output file (if open for appending) - before it is read or created again"""
     nf = ncwritehandles.pop(_key(filename), None)
-    if nf is not None:
+    if nf is not None and nf.isopen():
         try:
             nf.close()
-        except:
-            pass
+        except Exception as e:
+            ncwritecheck([filename + ": " + str(e)])
 
 
 def ncwriteclose_all():
-    """Close all output files (end of a run, also after an error)"""
+    """
+    Close all output files (end of a run, also after an error).
+    Returns the files which could not be written completely (for ncwritecheck)
+    """
+    errors = []
     for key in list(ncwritehandles.keys()):
         nf = ncwritehandles.pop(key)
-        try:
-            nf.close()
-        except:
-            pass
+        if nf.isopen():
+            try:
+                nf.close()
+            except Exception as e:
+                errors.append(key + ": " + str(e))
+    return errors
+
+
+def ncwritecheck(errors):
+    """Error 230 if output files could not be written completely: the last maps are written when a file is closed"""
+    if errors:
+        msg = "Error 230: Output files are not complete (disk full or network drive not available?)\n"
+        msg += "\n".join(errors)
+        raise CWATMError(msg)
 
 
 # -------------------------------------------------------------------------
@@ -251,3 +266,22 @@ def excelclose_all():
             xl.close()
         except:
             pass
+
+
+def closefiles(run):
+    """
+    Decorator for CWATMexe and CWATMexe2: closes all files at the end of a run, also after an error (initialisation
+    included). Otherwise the next run in the same process (GUI, pytest, notebook) gets the old Excel workbook
+    """
+    @functools.wraps(run)
+    def wrapper(*args, **kwargs):
+        try:
+            result = run(*args, **kwargs)
+        finally:
+            ncerrors = ncwriteclose_all()
+            ncclose_all()
+            excelclose_all()
+        # only reached without another error
+        ncwritecheck(ncerrors)
+        return result
+    return wrapper

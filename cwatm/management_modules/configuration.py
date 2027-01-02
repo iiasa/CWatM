@@ -346,6 +346,17 @@ def parse_configuration(settingsFileName):
     # Output directory is stored in a separate global array
     binding.used.update(referenced)
 
+    # wastewater treatment and pit latrines get their water from domestic and industrial water use
+    # -> without this demand both are switched off (dict.get: reading the option here does not count as used)
+    demandOff = [opt for opt in ["includeWaterDemand", "includeIndusDomesDemand"] if not dict.get(option, opt, True)]
+    switchOff = [opt for opt in ["includeWastewater", "includePitLatrine"] if dict.get(option, opt, False)]
+    if demandOff and switchOff:
+        for opt in switchOff:
+            option[opt] = False
+        msg = " and ".join(switchOff) + " switched off, because " + " and ".join(demandOff) + " = False\n"
+        msg += "(wastewater comes from domestic and industrial water use)\n"
+        print_cwatm_warning(msg)
+
 
 def check_settings_keys():
     """
@@ -402,6 +413,10 @@ def check_settings_keys():
             close = difflib.get_close_matches(key.lower(), list(lower), 1, 0.85)
             if close:
                 msgs.append("Key: \"" + lower[close[0]] + "\" in the settingsfile is not used - is it a misspelled \"" + key + "\"?")
+
+    # time series are always written as csv (dict.get: does not count as used)
+    if str(dict.get(option, "reportOldTss", False)).strip().lower() == "true":
+        msgs.append("Key: \"reportOldTss\" is not used any more - time series are written as .csv, not as .tss")
 
     for msg in msgs:
         print_cwatm_warning(msg + "\n")

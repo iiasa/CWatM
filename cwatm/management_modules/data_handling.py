@@ -33,6 +33,16 @@ from cwatm.version import version_attributes
 # output variable names from the settings file: a name, optionally with integer indices e.g. discharge or actualET[1]
 _OUTVARNAME = re.compile(r"([A-Za-z_]\w*)((?:\[-?\d+\])*)")
 
+# settings keys of maps which may have missing values inside the mask map (= 0: no lake, no canal, no demand ...),
+# a missing value in any other map stops with Error 106
+GAPMAPS = {'waterBodyID', 'waterBodyTyp', 'waterBodyArea', 'waterBodyDis', 'waterBodyYear', 'waterBodyVolRes',
+           'smallLakesRes', 'smallwaterBodyDis', 'Reservoir_releases', 'wwt_reservoir_releases',
+           'canals', 'reservoir_command_areas', 'reservoir_command_areas_restricted', 'lift_areas',
+           'allocSegments', 'adminSegments', 'wwtID', 'wwtOverflow', 'wwtColArea', 'wwtColShare',
+           'domesticWaterDemandFile', 'industryWaterDemandFile', 'livestockWaterDemandFile',
+           'irrigation_agent_SW_request_month_m3', 'irrigation_agent_GW_request_month_m3',
+           'domestic_agent_SW_request_month_m3', 'domestic_agent_GW_request_month_m3', 'chd_boundary_map', 'Gauges'}
+
 
 def parseoutvar(name):
     """
@@ -183,6 +193,7 @@ def readInflowCsv(filename):
     ----------
     filename : str
         Path of the csv file: header lines, then "Date,G1,G2", then rows of "day/month/year,value,value".
+        Columns with a gauge name (G1_Vienna, from GaugesNames) are used as point 1.
 
     Returns
     -------
@@ -199,7 +210,8 @@ def readInflowCsv(filename):
         with open(filename, "r") as file:
             lines = file.read().splitlines()
         start = [i for i, line in enumerate(lines) if line.startswith("Date,")][0]
-        names = [name.strip().lstrip("G") for name in lines[start].split(",")[1:]]
+        # G1 or G1_<name> (GaugesNames) -> 1
+        names = [re.sub(r"^G*(\d+)_.*", r"\1", name.strip()).lstrip("G") for name in lines[start].split(",")[1:]]
         dates = []
         values = []
         for line in lines[start + 1:]:
@@ -809,7 +821,7 @@ def loadmap(name, lddflag=False,compress = True, local = False, cut = True, mask
                 raise CWATMFileError(filename,msg,sname=name)
 
         if compress:
-            mapC = compressArray(mapnp,name=filename)
+            mapC = compressArray(mapnp, name=filename, gaps=name in GAPMAPS)
             if Flags['check']:
                 checkmap(name, filename, np.ma.masked_array(mapnp, maskinfo['mask']))
         else:
@@ -862,7 +874,7 @@ def loadmapYearly(name, date, value='None'):
 # Compressing to 1-dimensional numpy array
 # -----------------------------------------------------------------------
 
-def compressArray(map, name="None", zeros = 0.):
+def compressArray(map, name="None", zeros = 0., gaps = False):
     """
     Compress 2D array to 1D format by removing inactive cells.
 
@@ -874,9 +886,11 @@ def compressArray(map, name="None", zeros = 0.):
     map : numpy.ndarray
         2D spatial array to be compressed.
     name : str, optional
-        File name for error messages. Not "None": NaN inside the mask gives a warning.
+        File name for error messages. Not "None": missing values inside the mask give Error 106.
     zeros : float, optional
-        Value for missing values of the file (masked cells). Default is 0.0.
+        Value for missing values (masked cells, NaN, abs >= 1e20). Default is 0.0.
+    gaps : bool, optional
+        If True, missing values inside the mask are allowed (e.g. lakes, canals, see GAPMAPS). Default is False.
 
     Returns
     -------
@@ -893,17 +907,19 @@ def compressArray(map, name="None", zeros = 0.):
         msg = "Error 105: " + name + " has a different shape than area or ldd \n"
         raise CWATMError(msg)
     
-    # missing values of the file (its own mask) get the value of zeros
-    mapnp1 = np.ma.masked_array(np.ma.filled(map, zeros), maskinfo['mask'])
-    mapC = np.ma.compressed(mapnp1)
-    # if fill: mapC[np.isnan(mapC)]=0
+    mapC = np.ma.compressed(np.ma.masked_array(np.ma.filled(map, zeros), maskinfo['mask']))
+    # 1e20 or -1e20 or beyond is a missing value too
+    missing = np.abs(mapC) >= 1.E20
     if name != "None":
-        if np.max(np.isnan(mapC)):
-            msg = "Error 106: " + name + " has NaN at " + str(np.count_nonzero(np.isnan(mapC))) + " cells inside the mask map \n"
+        missing |= np.isnan(mapC)
+        if np.ma.isMaskedArray(map):
+            # missing values of the file (its own mask)
+            missing |= np.ma.getmaskarray(map)[~maskinfo['mask']]
+        # -c goes on: the check table lists the missing values of all maps
+        if np.any(missing) and not gaps and not Flags['check']:
+            msg = "Error 106: " + name + " has missing values at " + str(np.count_nonzero(missing)) + " cells inside the mask map \n"
             raise CWATMError(msg)
-    # if a value is 1e20 or -1e20 or beyond than the standard value is taken
-    mapC[mapC >= 1.E20] = zeros
-    mapC[mapC <= -1.E20] = zeros
+    mapC[missing] = zeros
 
     return mapC
 
@@ -1738,7 +1754,7 @@ def closemeteofile(name):
         ncclose(handle[2])   # handle = [Dataset, file number, filename] - shared with caching.ncopen
 
 def readmeteodata(name, date, value='None', addZeros=False, zeros=0.0, mapsscale=True,
-                  extendback=False, glacier=False):
+                  extendback=False):
     """
     Read meteorological forcing data for specific time steps.
     
@@ -1816,11 +1832,13 @@ def readmeteodata(name, date, value='None', addZeros=False, zeros=0.0, mapsscale
             loc = meteocuts[filename]
         else:
             loc = [cutmapFine[2],cutmapFine[3],cutmapFine[0], cutmapFine[1]]
+        if turn_latitude:
+            # south is up in the file: the rows of the cut are counted from the north -> count them from the south
+            shapey = meteofiles[name][flagmeteo[name]][8]
+            loc = [max(0, shapey - loc[1]), shapey - loc[0], loc[2], loc[3]]
     else:
+        # the map has the shape of the mask map: use it as it is
         loc = [0,meteofiles[name][flagmeteo[name]][8], 0, meteofiles[name][flagmeteo[name]][9]]
-
-        if glacier:
-            loc = maskmapAttr['cut']
 
     # +++++++++++++++ Netcdf ++++++++++++++++++++++
     # the file handle is kept open across timesteps (opened on first use, closed when the
@@ -1850,7 +1868,25 @@ def readmeteodata(name, date, value='None', addZeros=False, zeros=0.0, mapsscale
     # missing values of the file become NaN
     mapnp = np.ma.filled(mapnp, np.nan)
     mapnp[mapnp>1e15] = np.nan
+    # a missing value in a cell inside the mask map is an error (outside e.g. at sea it is not), -c only lists them
+    gap = np.isnan(mapnp)
+    if gap.any() and not Flags['check']:
+        if not mapsscale:
+            # coarser meteo map: gap of the meteo cell for each model cell
+            reso = int(maskmapAttr['reso_mask_meteo'])
+            gap = np.repeat(np.repeat(gap, reso, axis=0), reso, axis=1)
+            gap = gap[cutmapVfine[2]:cutmapVfine[3], cutmapVfine[0]:cutmapVfine[1]]
+        # another shape gives Error 109 or 105 later
+        if gap.shape == maskinfo['mask'].shape:
+            nogap = np.count_nonzero(gap & ~maskinfo['mask'])
+            if nogap > 0:
+                msg = "Error 106: " + filename + " has missing values at " + str(nogap) + " cells inside the mask map\n"
+                msg += "In setting: " + name + ", date: " + date.strftime("%d/%m/%Y") + "\n"
+                raise CWATMError(msg)
 
+
+    # -c lists the map with its missing values
+    if Flags['check']: mapcheck = mapnp.copy()
 
     # add zero values to maps in order to supress missing values
     if addZeros: mapnp[np.isnan(mapnp)] = zeros
@@ -1863,11 +1899,11 @@ def readmeteodata(name, date, value='None', addZeros=False, zeros=0.0, mapsscale
 
         mapC = compressArray(mapnp, name=filename,zeros = zeros)
         if Flags['check']:
-            checkmap(name, filename, mapnp)
+            checkmap(name, filename, mapcheck)
     else: # if static map extend not equal meteo maps -> downscaling in readmeteo
         mapC = mapnp
         if Flags['check']:
-            checkmap(name, filename, mapnp)
+            checkmap(name, filename, mapcheck)
 
     # increase index and check if next file
     #if (dateVar['leapYear'] == 1) and calendar.isleap(date.year):
@@ -1971,7 +2007,7 @@ def readnetcdf2(namebinding, date, useDaily='daily', value='None', addZeros=Fals
             idx = inputcounter[value]
         else:
             # look for the record of this year/month: with 1 January / the 1st of the month
-            # 'nearest' finds records dated on the 1st or in the middle of the month/year
+            # date2indexNew finds the record of this month/year on whatever day it is dated, else the nearest one
             if useDaily == "yearly":
                 date = datetime.datetime(date.year, 1, 1)
             if useDaily == "monthly":
@@ -1982,13 +2018,13 @@ def readnetcdf2(namebinding, date, useDaily='daily', value='None', addZeros=Fals
 
             if nctime.calendar in ['noleap', '365_day']:
                 dateVar['leapYear'] = 1
-                idx = date2indexNew(date, nctime, calendar=nctime.calendar, select='nearest', name = name)
+                idx = date2indexNew(date, nctime, calendar=nctime.calendar, select='nearest', name = name, period=useDaily)
             elif nctime.calendar in ['360_day']:
                 dateVar['leapYear'] = 2
-                idx = date2indexNew(date, nctime, calendar=nctime.calendar, select='nearest', name = name)
+                idx = date2indexNew(date, nctime, calendar=nctime.calendar, select='nearest', name = name, period=useDaily)
             else:
                 #idx = date2index(date, nctime, calendar=nctime.calendar, select='exact')
-                idx = date2indexNew(date, nctime, calendar=nctime.calendar, select='nearest', name = name)
+                idx = date2indexNew(date, nctime, calendar=nctime.calendar, select='nearest', name = name, period=useDaily)
 
             if meteo: inputcounter[value] = idx
 
@@ -2027,11 +2063,13 @@ def readnetcdf2(namebinding, date, useDaily='daily', value='None', addZeros=Fals
     else:
         if not(turn_latitude):
             mapnp = nf1.variables[value][idx].astype(np.float64)
-    # missing values of the file get the value of zeros; compress=False: the caller (downscaling) gets the file's values
-    mapnp = np.ma.filled(mapnp, zeros) if compress else np.ma.getdata(mapnp)
+    # compress=False: the caller (downscaling) gets the file's values
+    if not compress: mapnp = np.ma.getdata(mapnp)
 
     # add zero values to maps in order to supress missing values
-    if addZeros: mapnp[np.isnan(mapnp)] = zeros
+    if addZeros:
+        mapnp = np.ma.filled(mapnp, zeros)
+        mapnp[np.isnan(mapnp)] = zeros
     if not compress:
         return mapnp
 
@@ -2039,13 +2077,34 @@ def readnetcdf2(namebinding, date, useDaily='daily', value='None', addZeros=Fals
         msg = "Error 110: " + name + " has less or more valid pixels than the mask map \n"
         raise CWATMError(msg)
 
-    mapC = compressArray(mapnp, name=filename)
+    mapC = compressArray(mapnp, name=filename, zeros=zeros, gaps=namebinding in GAPMAPS)
     if Flags['check']:
         checkmap(value, filename, mapnp)
     return mapC
 
 
-def readnetcdfWithoutTime(name, value="None", counter=0):
+def checklatitude(nf1, filename):
+    """
+    Error 111 if the latitude of a netCDF file runs from south to north: the map would be loaded upside down.
+
+    Parameters
+    ----------
+    nf1 : netCDF4.Dataset
+        Open netCDF file.
+    filename : str
+        Name of the file for the error message.
+    """
+
+    # the name of y can differ from the mask map
+    for yy in (maskmapAttr['coordy'], 'lat', 'latitude', 'y', 'Y'):
+        if yy in nf1.variables:
+            if (nf1.variables[yy][0] - nf1.variables[yy][-1]) < 0:
+                msg = "Error 111: Latitude is in wrong order\n"
+                raise CWATMFileError(filename, msg)
+            break
+
+
+def readnetcdfWithoutTime(name, value="None", counter=0, gaps=False):
     """
     Read static (time-independent) data from NetCDF files.
     
@@ -2061,6 +2120,8 @@ def readnetcdfWithoutTime(name, value="None", counter=0):
         NetCDF variable name. Default is "None".
     counter : int, optional
         Array index for multi-layer data. Default is 0.
+    gaps : bool, optional
+        If True, missing values inside the mask are allowed (= 0). Default is False.
     
     Returns
     -------
@@ -2085,13 +2146,7 @@ def readnetcdfWithoutTime(name, value="None", counter=0):
     if value == "None":
         value = getvariablename(nf1)
 
-    # south to north would load the map upside down (the name of y can differ from the mask map)
-    for yy in (maskmapAttr['coordy'], 'lat', 'latitude', 'y', 'Y'):
-        if yy in nf1.variables:
-            if (nf1.variables[yy][0] - nf1.variables[yy][-1]) < 0:
-                msg = "Error 111: Latitude is in wrong order\n"
-                raise CWATMFileError(filename, msg)
-            break
+    checklatitude(nf1, filename)
 
     mapnp = nf1.variables[value][cutmap[2]:cutmap[3], cutmap[0]:cutmap[1]].astype(np.float64)
     # store date
@@ -2103,7 +2158,7 @@ def readnetcdfWithoutTime(name, value="None", counter=0):
         addtoversiondate(filename, history)
 
 
-    mapC = compressArray(mapnp, name=filename)
+    mapC = compressArray(mapnp, name=filename, gaps=gaps)
     if Flags['check']:
         checkmap(value, filename, mapnp)
 
@@ -2148,6 +2203,8 @@ def readnetcdf12month(name, month,value="None"):
         raise CWATMFileError(filename,msg)
     if value == "None":
         value = getvariablename(nf1) # get the last variable name
+
+    checklatitude(nf1, filename)
 
     mapnp = nf1.variables[value][month,cutmap[2]:cutmap[3], cutmap[0]:cutmap[1]].astype(np.float64)
 

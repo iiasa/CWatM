@@ -291,7 +291,7 @@ class outputTssMap(object):
                     raise CWATMError(msg)
                 self.var.sampleAdresses[i + 1] = cell
 
-            self.var.outpoints = list(map(float, outpoints.split(" ")))
+            self.var.outpoints = list(map(float, coord))
 
         else:
             if os.path.exists(outpoints):
@@ -930,7 +930,7 @@ class outputTssMap(object):
             if not (hasattr(map, '__len__')):
                 map = map + globals.inZero
 
-            areatype = expression[0].split('_')[-2]
+            areatype = expression[4].split('_')[0]
             if areatype in ['areaavg','areasum']:
                 # weights calculated once and used for all gauges
                 weights = map * self.var.cellArea
@@ -1138,9 +1138,9 @@ class outputTssMap(object):
                     for timestep in range(dateVar['intSpin'], dateVar['intEnd'] + 1):
                         if dateVar['checked'][timestep - dateVar['intSpin']] >= daymonthyear:
                             date1 = dateVar['dates'][timestep - 1]
-                            if "month" in os.path.split(outputFilename)[1]:
+                            if "month" in expression[4]:
                                 date1 = date1.replace(day=1)
-                            if "annual" in os.path.split(outputFilename)[1]:
+                            if "annual" in expression[4]:
                                 date1 = date1.replace(day=1,month=1)
 
                             row = date1.strftime('%d/%m/%Y')
@@ -1346,7 +1346,8 @@ class outputTssMap(object):
                         # to use also variables with index from soil e.g.prefFlow[2]
                         # name and indices are checked once in initial (parseoutvar) - no eval of names from the settings file
                         checkname, index = self.outvarparsed[varname]
-                        varname2 = varname.replace("[", "_").replace("]", "_")
+                        # name of the running sum: one per output (section, type, position), otherwise two outputs of the same variable add each day twice
+                        varname2 = varname.replace("[", "_").replace("]", "_") + "_" + map + str(i)
                         checkifvariableexists(map,checkname, list(vars(self.var).keys()))
 
                         varnameCollect.append(varname2)
@@ -1473,7 +1474,8 @@ class outputTssMap(object):
                     # to use also variables with index from soil e.g. prefFlow[2]
                     # name and indices are checked once in initial (parseoutvar) - no eval of names from the settings file
                     checkname, index = self.outvarparsed[varname]
-                    varname2 = varname.replace("[", "_").replace("]", "_")
+                    # name of the running sum: one per output (section, type, position), otherwise two outputs of the same variable add each day twice
+                    varname2 = varname.replace("[", "_").replace("]", "_") + "_" + tss + str(i)
                     checkifvariableexists(tss, checkname, list(vars(self.var).keys()))
                     varnameCollect.append(varname2)
 

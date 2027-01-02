@@ -30,8 +30,8 @@ import importlib
 parser = argparse.ArgumentParser(description="load settingsfile on --settingsfile, use cwatm on --cwatm")
 parser.add_argument('--settingsfile')
 parser.add_argument('--cwatm')
-# water balance check of each normal model run (WaterCycle output, ../budget/waterbalance_check.py): on / off
-# default off for the moment (channel residual open, see budget/)
+# water balance check of each normal model run (WaterCycle output, ../Toolkit/check_waterbalance/waterbalance_check.py): on / off
+# default off for the moment (channel residual open)
 parser.add_argument('--waterbalance', default='off')
 # a box (compartment) is closed if |In - Out - dS| <= wbtol * In over the run period
 parser.add_argument('--wbtol', type=float, default=1e-3)
@@ -66,13 +66,13 @@ run_cwatm = importlib.import_module(cwatm, package=None)
 Flags = importlib.import_module("cwatm.management_modules.globals").Flags
 # module cwatm.run_cwatm (the wrapper run_cwatm.py only imports main etc.) - errornumber of the last run is stored there
 cwatm_run = importlib.import_module("cwatm.run_cwatm")
-# water balance check (../budget/waterbalance_check.py), results of each model run in WB_RESULTS[settings file]
+# water balance check (../Toolkit/check_waterbalance/waterbalance_check.py), results of each model run in WB_RESULTS[settings file]
 waterbalance = args.waterbalance.lower() != "off"
-budget_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "budget")
-sys.path.append(budget_dir)
+test_dir = os.path.dirname(os.path.abspath(__file__))
+sys.path.append(os.path.join(test_dir, "..", "Toolkit", "check_waterbalance"))
 waterbalance_check = importlib.import_module("waterbalance_check")
 WB_RESULTS = {}
-WB_SUMMARY = os.path.join(budget_dir, "pytest_waterbalance_summary.csv")
+WB_SUMMARY = os.path.join(test_dir, "output", "pytest_waterbalance_summary.csv")
 
 """
 set =  "P:/watmodel/cwatmpublic/develop/pytest/settings/1min/UpperDanube/settings_upper_1min_01.ini"
@@ -287,8 +287,8 @@ def add_watercycle(setfile):
 
 def run_waterbalance(model, start):
     """
-    Water balance check of the WaterCycle csv written by this run (../budget/waterbalance_check.py)
-    -> WB_RESULTS[settings file] and one block of rows in budget/pytest_waterbalance_summary.csv
+    Water balance check of the WaterCycle csv written by this run (../Toolkit/check_waterbalance/waterbalance_check.py)
+    -> WB_RESULTS[settings file] and one block of rows in output/pytest_waterbalance_summary.csv
     """
     csvfiles = [os.path.join(d, "WaterCycle_areasum_daily.csv") for d in cwatm_globals.outDir.values()]
     csvfiles = [f for f in csvfiles if os.path.isfile(f) and os.path.getmtime(f) >= start]
@@ -1211,7 +1211,7 @@ def test_waterbalance(info, model):
     Water balance of a normal model run (runs after all test_cwatm): total balance and sub-balances (snow, soil,
     groundwater, lakes/reservoirs, channels, routing, water demand) of the daily WaterCycle output have to close
     (|In - Out - dS| <= wbtol * In). Boxes which cannot be checked from the csv are only reported (status info).
-    Details: ../budget/waterbalance_check.py, all results: ../budget/pytest_waterbalance_summary.csv
+    Details: ../Toolkit/check_waterbalance/waterbalance_check.py, all results: output/pytest_waterbalance_summary.csv
     """
     if not waterbalance:
         pytest.skip("--waterbalance=off")

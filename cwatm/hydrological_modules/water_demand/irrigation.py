@@ -125,7 +125,7 @@ class waterdemand_irrigation:
         """
         Error 178 if the irrigation efficiency is not > 0 and <= 1, or fraction_IncreaseIrrigation_Nonpaddy < 1.
 
-        Only cells with paddy or non-paddy area are checked (a map may have missing values = 0 elsewhere).
+        Only cells with paddy or non-paddy area are checked (a map may have 0 elsewhere).
         Efficiency 0 gives an infinite demand; an efficiency > 1 (also efficiency / factor with a factor < 1)
         gives negative losses, i.e. water is created. Checked in initial and every new year (land cover and
         yearly efficiency stack change).
@@ -184,7 +184,8 @@ class waterdemand_irrigation:
             # ignore demand if less than self.var.minimum_irrigation
             self.var.pot_irrConsumption[No] = np.where(self.var.pot_irrConsumption[No] > self.var.minimum_irrigation,
                                                        self.var.pot_irrConsumption[No], 0)
-            self.var.irrDemand[No] = self.var.pot_irrConsumption[No] / self.var.efficiencyPaddy
+            # efficiency can be 0 in cells without paddy, see checkEfficiency
+            self.var.irrDemand[No] = divideValues(self.var.pot_irrConsumption[No], self.var.efficiencyPaddy)
         else:
             # no paddy in the domain today (before 2026-11 a demand was calculated, but weighted with fraction 0)
             self.var.pot_irrConsumption[No] = 0.
@@ -235,9 +236,9 @@ class waterdemand_irrigation:
         if self.var.fraction_IncreaseIrrigation_Nonpaddy is None:
             self.var.efficiencyNonpaddyWithdrawal = self.var.efficiencyNonpaddy
         else:
-            self.var.efficiencyNonpaddyWithdrawal = (self.var.efficiencyNonpaddy /
-                                                     self.var.fraction_IncreaseIrrigation_Nonpaddy)
-        self.var.irrDemand[No] = self.var.pot_irrConsumption[No] / self.var.efficiencyNonpaddyWithdrawal
+            self.var.efficiencyNonpaddyWithdrawal = divideValues(self.var.efficiencyNonpaddy,
+                                                                 self.var.fraction_IncreaseIrrigation_Nonpaddy)
+        self.var.irrDemand[No] = divideValues(self.var.pot_irrConsumption[No], self.var.efficiencyNonpaddyWithdrawal)
 
         # Sum up irrigation water demand with area fraction
         self.var.irrNonpaddyDemand = self.var.fracVegCover[3] * self.var.irrDemand[3]

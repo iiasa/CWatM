@@ -177,7 +177,7 @@ This part deals with genuine problems. Please look for your error number
     "`E108`_", "The tif map has different attributes (resolution\, rows\,cols) than your standard map", "Any tif map", "Make sure your map has the same resolution\, rows\, cols as the river network map", "datahandling", "mapattrTiff"
     "`E109`_", "The meteo map (e.g. temperature\, precipitation\, evaporation..) has different attributes (resolution\, rows\,cols) than your standard map", "Meteo netCDF map", "Make sure your meteo input maps have the same resolution\, rows\, cols as the river network map. If it is the ET maps\, it might be from another run with different mask. Please look at the option: calc_evaporation", "datahandling", "readmeteodata"
     "`E110`_", "The netcdf map with a time variable (e.g. waterdemand\, land cover\, lakes..) has different attributes (resolution\, rows\,cols) than your standard map", "All time depending netCDF maps appart from meteo maps", "Make sure your netCDF input maps have the same resolution\, rows\, cols as the river network map", "datahandling", "readnetcdf2"
-    "`E111`_", "The netcdf maps without time is turned upside dowm", "Any netCDF map without time", "Make sure your map is in right order e.g. latitude coordinate are turned", "datahandling", "readnetcdfWithoutTime"
+    "`E111`_", "The netcdf maps without time is turned upside dowm", "Any netCDF map without time and the monthly lapse rate (LapseRate)", "Make sure your map is in right order e.g. latitude coordinate are turned", "datahandling", "checklatitude"
     "`E112`_", "The initial map (load_initial) stack is turned upside down", "Initload", "Make sure your initial map (in initial_load) is in right order e.g. latitude coordinate are turned", "datahandling", "readnetcdfInitial"
     "`E113`_", "The initial map stack (initial_load) has different attributes (resolution\, rows\,cols) than your standard map", "Initload", "Make sure your initial maps (in initial_load)has the same attributes. Maybe your initial maps are from a different run with a different mask?", "datahandling", "readnetcdfInitial"
     "`E114`_", "Problem reading initial maps", "Initload", "Initial maps has maybe not the same shape as the mask map. Maybe put load_initial = False", "datahandling", "readnetcdfInitial"
@@ -252,6 +252,7 @@ This part deals with genuine problems. Please look for your error number
     "`E183`_", "save_initial = True but the folder of initSave does not exist (checked at the start\, not on the first save date)", "initSave", "Create the folder or change initSave", "initcondition", "initial"
     "`E184`_", "OUT_suffix has a character which is not possible in a file name (< > : \" / \\ | ? *)", "OUT_suffix", "Use a suffix without these characters - for the value of another key use $(SECTION:key) e.g. $(FILE_PATHS:ScenarioName)", "configuration", "parse_configuration"
     "`E185`_", "Gauges = all (whole mask map) is used together with other gauges", "Gauges", "Use either Gauges = all or coordinates / a map of the gauges", "output", "initial"
+    "`E186`_", "Channel length is 0 or negative inside the mask map", "chanLength", "Correct the map: the length has to be > 0 in all cells of the river network", "routing_kinematic", "initial"
     "`E201`_", "Cannot load the maskmap as a file e.g. MaskMap = notexisting.tif", "MaskMap", "Make sure the file you put in MaskMap is existing and is a map e.g. \*.nc\, \*.map\, \*.tif", "datahandling", "loadsetclone"
     "`E202`_", "Your map is upside down", "Any map", "Make sure your map is in right order e.g. latitude coordinate are turned", "datahandling", "loadmap"
     "`E203`_", "Cannot find the map\, filename does not exists at this location", "Any map", "the datafile cannot be found\, the location is wrong or the file is missing", "datahandling", "loadmap"
@@ -279,6 +280,7 @@ This part deals with genuine problems. Please look for your error number
     "`E225`_", "Precipitation maps not found", "PrecipitationMaps", "Check PrecipitationMaps and PathMeteo", "readmeteo", "initial"
     "`E226`_", "MODFLOW simulation file mfsim.nam not found in the MODFLOW working folder", "PathGroundwaterModflowOutput\, load_modflow_from_disk", "Delete input_hash in <PathGroundwaterModflowOutput>/wd or set load_modflow_from_disk = False - then the MODFLOW input files are written new", "groundwater_modflow modflow6", "load_bmi"
     "`E227`_", "MODFLOW input files listed in the name files (or binary files named with OPEN/CLOSE in a package file) are missing - MODFLOW itself would end Python", "PathGroundwaterModflowOutput\, load_modflow_from_disk", "Delete input_hash in <PathGroundwaterModflowOutput>/wd or set load_modflow_from_disk = False - then the MODFLOW input files are written new", "groundwater_modflow modflow6", "load_bmi"
+    "`E230`_", "Output files are not complete\, the last maps could not be written at the end of the run", "OUT_Dir\, PathOut", "Check the free space of the disk and the connection to the network drive\, then run again", "caching", "ncwritecheck"
     "`E301`_", "Python version is not 64 bit", "-", "Make sure that you use a 64 bit version of Python", "global", "main"
     "`E302`_", "Settingsfile not found", "-", "Make sure the settings file exists and is at the right location", "configuration", "parse_configuration"
     "`E303`_", "An error occured while reading metaNetcdf.xml", "metaNetcdfFile", "Please check that metaNetcdf is a valid .xml file", "configuration", "read_metanetcdf"
@@ -352,7 +354,7 @@ E105
 
 E106
 ---------------------------------------------------------------------------
-  :Description:  The map you are loading has missing cell values (NaNs) where the river network and the mask map has valid values
+  :Description:  The map you are loading has missing values (NaN, the missing value of the file, >= 1e20) where the river network and the mask map have valid values. Maps which exist only at some cells (e.g. lakes, reservoirs, canals, water demand) may have missing values, they are 0
   :Where:        Any map
   :What to do:   Check the map and include cell values where the river network map has valid (non NaNs) values
   :Module:       datahandling, compressArray
@@ -403,9 +405,9 @@ E110
 E111
 ---------------------------------------------------------------------------
   :Description:  The netcdf maps without time is turned upside dowm
-  :Where:        Any netCDF map without time
+  :Where:        Any netCDF map without time and the monthly lapse rate (LapseRate)
   :What to do:   Make sure your map is in right order e.g. latitude coordinate are turned
-  :Module:       datahandling, readnetcdfWithoutTime
+  :Module:       datahandling, checklatitude
 
 
 
@@ -1143,6 +1145,16 @@ E185
 
 
 
+E186
+---------------------------------------------------------------------------
+  :Description:  The channel length is 0 or negative in cells inside the mask map - the water from upstream would be lost there
+  :Where:        chanLength
+  :What to do:   Correct the map: the length has to be > 0 in all cells of the river network
+  :Module:       routing_kinematic, initial
+
+
+
+
 E201
 ---------------------------------------------------------------------------
   :Description:  Cannot load the maskmap as a file e.g. MaskMap = notexisting.tif
@@ -1409,6 +1421,16 @@ E227
   :Where:        PathGroundwaterModflowOutput, load_modflow_from_disk
   :What to do:   Delete input_hash in <PathGroundwaterModflowOutput>/wd or set load_modflow_from_disk = False - then the MODFLOW input files are written new
   :Module:       groundwater_modflow modflow6, load_bmi
+
+
+
+
+E230
+---------------------------------------------------------------------------
+  :Description:  Output files are not complete: the last maps are written when the files are closed at the end of the run, and this failed. The message lists the files
+  :Where:        OUT_Dir, PathOut
+  :What to do:   Check the free space of the disk and the connection to the network drive, then run again
+  :Module:       caching, ncwritecheck
 
 
 

@@ -146,7 +146,7 @@ These additional packages are used for the post-processing Notebooks (in CWatM/T
 
 These additional package are used for CWatM-MODFLOW
 
-* `FloPy <https://www.usgs.gov/software/flopy-python-package-creating-running-and-post-processing-modflow-based-models>`_
+* `FloPy <https://www.usgs.gov/software/flopy-python-package-creating-running-and-post-processing-modflow-based-models>`_ (version 3.7.0 or newer)
 * `xmipy <https://pypi.org/project/xmipy/>`_ (calls the MODFLOW 6 library)
 * the MODFLOW 6 library libmf6.dll (Windows) or libmf6.so (Linux) from a current
   `MODFLOW 6 release <https://github.com/MODFLOW-ORG/modflow6/releases>`_ (tested: 6.8.1) - its folder is set with
@@ -161,6 +161,10 @@ These additional package are used for CWatM-MODFLOW
            # start CWatM here
 
    run_cwatm.py and the pytest tests have it. Without it, each MODFLOW process starts the script again.
+
+   If your script runs CWatM in a multiprocessing.Pool, use Pool(..., maxtasksperchild=1) and chunksize=1, so that each
+   run gets a new process. MODFLOW then runs inside this process (as with modflow_subprocess = False), because Python does
+   not allow a process of a pool to start another one.
 
 
 
@@ -187,23 +191,21 @@ For the computational time demanding parts e.g. routing, CWatM comes with a C++ 
 | a compiled version is provided and CWatM is detecting automatically which system is running and which compiled version is needed
 
 | **Linux**
-| For Cygwin linux a compiled version *t5cyg.so* is provided in *../cwatm/hydrological_modules/routing_reservoirs/* for version CYGWIN_NT-6.1.
-| If you use another cygwin version please compile it by yourself and name it *t5_linux.so*
-
-For Linux Ubuntu a compiled version is provided as *t5_linux.so*. The file is in *../cwatm/hydrological_modules/routing_reservoirs/* 
+| For Linux (x86_64) a compiled version is provided as *t6_linux.so* in *../cwatm/hydrological_modules/routing_reservoirs/*
+| For other processors (e.g. aarch64) please compile a version on your own and name it *t6_linux.so*
 
 .. note::
     If you use another Linux version or the compiled version is not working or you have a compiler which produce faster executables please compile a version on your own.
 
 | **Mac**
-| For the new Mac M4 processor we compiled a version t5_mac.so. The old Mac should run with t5_linux.so (we are not using Mac by ourself, therefore no guaranty!)
+| *t6_mac_arm64.so* is used for Apple silicon (M1 and newer) and *t6_mac_x86_64.so* for Intel processors (we are not using Mac by ourself, therefore no guaranty!)
 
 
 
 Compiling a version
 *******************
 
-C++ sourcecode is in *../cwatm/hydrological_modules/routing_reservoirs/t5.cpp*
+C++ sourcecode is in *../cwatm/hydrological_modules/routing_reservoirs/t6.cpp*
 
 .. note::
     A compiled version is already provided for Windows and Linux and Apple.
@@ -212,35 +214,33 @@ C++ sourcecode is in *../cwatm/hydrological_modules/routing_reservoirs/t5.cpp*
 
 A compiled version is provided, but maybe you have a faster compiler than the "Minimalist GNU for Windows" or "Microsoft Visual Studio 14.0" we used.
 
-To compile with g++::
+To compile with zig (pip install ziglang)::
 
-    ..\g++ -c -fPIC -Ofast t5.cpp -o t5.o
-    ..\g++ -shared -Ofast -Wl,-soname,t5.so -o t5.so  t5.o
-	
+    zig c++ -shared -O2 -std=c++11 -ffp-contract=off -target x86_64-windows-gnu -o t6.dll t6.cpp
+
 To compile with Microsoft Visual Studio 14.0::
  
     call "C:\Program Files (x86)\Microsoft Visual Studio 14.0\VC\bin\amd64/vcvars64.bat"
-    cl /LD /O2 t5.cpp
+    cl /LD /O2 /fp:precise /EHsc /MT t6.cpp /Fet6.dll
 
 .. note::
 
-    We used Visual Studio, because it seems to be computational faster
-	| the libray used with Windows is named *t5.dll*, if you generate a libray *t5.so* the filename in **../cwatm/management_modules/globals.py** has to be changed!
+    Please do not use -Ofast or -ffast-math: the results would depend on the compiler. The library has to be named *t6.dll*
 
 **Linux**
 
 To compile with g++::
 
-    ..\g++ -c -fPIC -Ofast t5.cpp -o t5_linux.o
-    ..\g++ -shared -Ofast -Wl,-soname,t5_linux.so -o t5_linux.so  t5_linux.o
-	
-	or
-	
-	..\g++ -c -Ofast t5.cpp -o t5_linux.o
-    ..\g++ -shared -Ofast -Wl,-soname,t5_linux.so -o t5_linux.so  t5_linux.o
+    g++ -shared -fPIC -O2 -std=c++11 -ffp-contract=off -pthread -o t6_linux.so t6.cpp
 
+**Mac**
 
-.. warning:: Please rename your compiled version to t5_linux.so! At the moment the file t5_linux.so is compiled with Ubuntu Linux
+To compile with zig::
+
+    zig c++ -shared -fPIC -O2 -std=c++11 -ffp-contract=off -target aarch64-macos -o t6_mac_arm64.so t6.cpp
+    zig c++ -shared -fPIC -O2 -std=c++11 -ffp-contract=off -target x86_64-macos  -o t6_mac_x86_64.so t6.cpp
+
+.. warning:: The file names have to be as above, otherwise CWatM stops with Error 306
 
 
 Installing CwatM on Mac
@@ -264,9 +264,9 @@ Install the required libraries::
 
 | Go to the folder of the model, open it in the terminal, then type: conda activate cwatm 
 | Type: python run_cwatm.py
-| You might have the error of security showing that the t5_mac.so file  is not trusted. The location of that file is: ...hydrological_modules/routing_reservoirs/t5_mac_so
+| You might have the error of security showing that the t6_mac_arm64.so (or t6_mac_x86_64.so) file is not trusted. The location of that file is: ...hydrological_modules/routing_reservoirs/t6_mac_arm64.so
 | You have to go to the System Settings on the Mac:
-| System Settings -> Privacy & Security -> scroll down until you see Allow applications and choose Allow the t5_mac_so
+| System Settings -> Privacy & Security -> scroll down until you see Allow applications and choose Allow the t6_mac_arm64.so
 
 
 Running the model for the first time

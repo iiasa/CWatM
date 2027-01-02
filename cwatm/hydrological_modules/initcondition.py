@@ -462,6 +462,13 @@ class initcondition(object):
             # the first day of a restart (the MODFLOW head is saved as <initSave>_<date>_modflowhead.nc)
             initCondVar.append("capillar")
             initCondVarValue.append("capillar")
+            # baseflow of the last MODFLOW run: used until the first MODFLOW run of a restart (modflow_timestep > 1)
+            initCondVar.append("baseflow")
+            initCondVarValue.append("baseflow")
+            # init file between two MODFLOW runs: days since the last MODFLOW run, their recharge, capillary rise and pumping
+            for name in ["modflow_days", "sumed_sum_gwRecharge", "sumed_capRiseFromAquifer", "modfPumpingM"]:
+                initCondVar.append(name)
+                initCondVarValue.append(name)
             initCondVar.append("capriseindex")
             initCondVarValue.append("capriseindex")
             # rejected recharge of the last MODFLOW run: goes to interflow on the next day (landcoverType.py)

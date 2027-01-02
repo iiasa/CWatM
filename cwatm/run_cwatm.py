@@ -54,7 +54,7 @@ import netCDF4
 
 from cwatm.management_modules.configuration import globalFlags, settingsfile, versioning, platform1, parse_configuration, read_metanetcdf, dateVar, CWATMRunInfo, outputDir, timeMesSum, timeMesString, globalclear, calibclear
 from cwatm.management_modules.data_handling import Flags, cbinding
-from cwatm.management_modules.caching import ncwriteclose_all, ncclose_all
+from cwatm.management_modules.caching import closefiles
 from cwatm.management_modules.timestep import checkifDate
 from cwatm.management_modules.dynamicModel import ModelFrame
 from cwatm.management_modules.checks import save_check
@@ -108,6 +108,7 @@ def usage():
 
 # ==================================================
 
+@closefiles
 def CWATMexe(settings):
     """
     Base subroutine of the CWATM model
@@ -156,12 +157,8 @@ def CWATMexe(settings):
     if Flags['loud']:
         print("%-6s %10s %11s\n" % ("Step", "Date", "Discharge"), end=' ')
 
-    try:
-        stCWATM.run()
-    finally:
-        # output files are kept open during the run, input files are cached: close them (also after an error)
-        ncwriteclose_all()
-        ncclose_all()
+    # all files are closed by closefiles, also after an error
+    stCWATM.run()
 
     # cProfile.run('stLisflood.run()')
     # python -m cProfile -o  l1.pstats cwatm.py settings1.ini
@@ -187,6 +184,7 @@ def CWATMexe(settings):
     else:
         return(True, CWATM.var.firstout)
 
+@closefiles
 def CWATMexe2(settings,meteo):
     """
     Base subroutine of the CWATM model for calibration
@@ -221,12 +219,8 @@ def CWATMexe2(settings,meteo):
     if Flags['loud']:
         print("%-6s %10s %11s\n" % ("Step", "Date", "Discharge"), end=' ')
 
-    try:
-        stCWATM.run()
-    finally:
-        # output files are kept open during the run, input files are cached: close them (also after an error)
-        ncwriteclose_all()
-        ncclose_all()
+    # all files are closed by closefiles, also after an error
+    stCWATM.run()
 
     if Flags['printtime']:
         print("\n\nTime profiling")
@@ -291,6 +285,8 @@ def headerinfo(usage=0):
     versioning['lastfile'] = "___"
     # versioning all input files
     versioning['input'] = ""
+    # also the dates: a file which is already in this list is not written into versioning['input'] again
+    versioning['inputdates'] = {}
     versioning['version'] = __version__
     versioning['platform'] = platform1
 
@@ -378,8 +374,11 @@ def main(settings, args):
     headerinfo()
 
     if Flags['calib']:
-        meteo,success, last_dis = CWATMexe(settingsfile[0])
-        Flags['calib'] = False
+        try:
+            meteo,success, last_dis = CWATMexe(settingsfile[0])
+        finally:
+            # also after an error: the next run in the same Python process (e.g. pytest) is a normal run again
+            Flags['calib'] = False
         return meteo,success, last_dis
     else:
         try:
@@ -390,7 +389,6 @@ def main(settings, args):
                 save_check()
                 last_dis = versioning['check']
                 versioning.clear()
-                Flags['check'] = False
                 return success, last_dis
 
             else:
@@ -404,6 +402,9 @@ def main(settings, args):
             else:
                 traceback.print_exc()
             return False, 0
+        finally:
+            # also after an error: otherwise the next run in the same Python process (e.g. pytest) is a check run of one day
+            Flags['check'] = False
 
 
 def parse_args():

@@ -343,6 +343,10 @@ class water_demand:
         else:  # no water demand
             set_zero(self.var, ZERO_BOTH + ZERO_NODEMAND)
 
+        # MODFLOW: pumping since the last MODFLOW run (init file between two MODFLOW runs, see transient.py)
+        if self.var.modflow:
+            self.var.modfPumpingM = self.var.load_initial('modfPumpingM', default=globals.inZero.copy(), warn=False)
+
         # with and without water demand
         self.var.swAbstractionFraction_domestic = 1 + globals.inZero.copy()
         self.var.ind_efficiency = 1.

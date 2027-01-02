@@ -584,12 +584,14 @@ class evaporation(object):
                 self.var.weighted_KC_Irr += self.var.fallowIrr * self.var.minCropKC
                 self.var.weighted_KC_Irr = np.where(self.var.fracVegCover[3] > 0,
                                                     self.var.weighted_KC_Irr / self.var.fracVegCover[3], 0)
-                self.var.cropKC[3] = self.var.weighted_KC_Irr.copy()
 
                 self.var._weighted_KC_Irr = self.var.GeneralCrop_Irr * (cropKC_landCover - self.var.minCropKC)
                 for c in presentIrr:
                     self.var._weighted_KC_Irr += self.var.fracCrops_Irr[c] * (self.var.currentKC[c]-self.var.minCropKC)
                 self.var.weighted_KC_Irr_woFallow = self.var._weighted_KC_Irr.copy()
+
+                # last step: cropKC_landCover is a view on cropKC[3] (used above)
+                self.var.cropKC[3] = self.var.weighted_KC_Irr.copy()
                 
         # without crops
         # calculate potential ET

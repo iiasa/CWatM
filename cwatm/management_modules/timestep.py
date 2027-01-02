@@ -657,7 +657,7 @@ def checkifDate(start, end, spinup, name):
     dateVar['diffYear'] = dateVar['checked'].count(2)
 
 
-def date2indexNew(date, nctime, calendar, select='nearest', name=""):
+def date2indexNew(date, nctime, calendar, select='nearest', name="", period="daily"):
     """
     Enhanced date-to-index conversion for NetCDF files with extended time unit support.
     
@@ -678,6 +678,9 @@ def date2indexNew(date, nctime, calendar, select='nearest', name=""):
         Selection method for nearest date matching. Default is 'nearest'.
     name : str, optional
         Dataset name for enhanced error reporting. Default is empty string.
+    period : str, optional
+        'monthly' / 'yearly': the record of the same month / year is taken, on whatever day it is dated (1st, middle
+        or end). Monthly data outside the time of the dataset: same month of the last / first year. Default is 'daily'.
     
     Returns
     -------
@@ -702,6 +705,19 @@ def date2indexNew(date, nctime, calendar, select='nearest', name=""):
     """
 
     unit = nctime.units.split()
+    if period in ["monthly", "yearly"] and unit[0][0:5].upper() != "MONTH" and unit[0][0:4].upper() != "YEAR":
+        # record of this month / year; none (e.g. a gap): nearest record as below
+        records = num2date(nctime[:], units=nctime.units, calendar=calendar)
+        same = [i for i, d in enumerate(records) if d.year == date.year and (period == "yearly" or d.month == date.month)]
+        if same:
+            return same[0]
+        if period == "monthly":
+            # later than the last / earlier than the first record: same month in the last / first year of the dataset
+            month = [i for i, d in enumerate(records) if d.month == date.month]
+            if month and (date.year, date.month) > (records[-1].year, records[-1].month):
+                return month[-1]
+            if month and (date.year, date.month) < (records[0].year, records[0].month):
+                return month[0]
     if unit[0].upper() == "DAYS":
         index = date2index(date, nctime, calendar=calendar, select=select)
     elif unit[0][0:5].upper() == "MONTH":

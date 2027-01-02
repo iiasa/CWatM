@@ -34,12 +34,31 @@ Stay tuned for the next announcements!
 Major Updates
 =============
 
+January 2027
+------------
+- option rootFrac = False in [OPTIONS] works now: root fraction of each soil layer from the layer depth
+- CWatM-MODFLOW: row height and column width were exchanged for ModFlow cells which are not square
+- units corrected in metaNetcdf.xml: KSat [m/day], Rsds and Rsdl [MJ/m2/day], act_irrWithdrawalSW_month [m3]
+- reportOldTss is not used any more: time series are always written as .csv (also as inflow for a downstream basin)
+
+December 2026
+-------------
+- new settings key irrPaddy_maxPercolation [m/day]: maximum percolation to groundwater of flooded paddy fields
+  (puddled soil, plough pan). If the key is missing 0.005 is used, **this changes the results of all basins with irrigated
+  paddy**. A high value, e.g. 1000, gives the former results
+
 November 2026
 ------------
 - added new routing c++ t6.dll which has parallel routing
+- snow albedo for snowmelt with radiation (snowmelt_radiation = True): only the absorbed part of the short wave radiation
+  melts snow. useSnowAlbedo is True if the key is missing, **therefore SnowMeltRad has to be calibrated again**, or use
+  useSnowAlbedo = False for the former calculation
 - restructured waterdemand into several submodules
 - restructured lake_reservoirs into several submodules and moved it in hydrological_modules/routing_reservoirs
 - restructured groundwater_modflow into several submodules and moved reading/writing into management_modules
+- CWatM-MODFLOW: new settings key water_table_min_saturated_fraction, the minimum saturated fraction of each layer that
+  is not pumped (default 0.7). It replaces water_table_limit_for_pumping, the usable fraction of the groundwater storage:
+  the former key still works, it is converted to 1 - x with a warning
 
 October 2026
 ------------

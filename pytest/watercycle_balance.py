@@ -117,6 +117,8 @@ def balance(csv_file, station=None, threshold=1e-3, start_date=None, end_date=No
     settings_file, threshold, abs_threshold
     """
     df, stations, station, settings_file = read_csv(csv_file, station, start_date, end_date)
+    # columns with missing values (NaN) or inf: sums leave NaN out, so a circle could still close -> extra failed line
+    missing = [c for c in df.columns if not np.isfinite(pd.to_numeric(df[c], errors="coerce")).all()]
     opts, title = settings_options(settings_file)
     area = df["cellArea"].iloc[0]
     days = df.index[1:]
@@ -155,7 +157,8 @@ def balance(csv_file, station=None, threshold=1e-3, start_date=None, end_date=No
     # directly (output "Discharge" of Total and of the overall circle; before 2026-10-16 missing: Total 0.2-0.4 of In)
     # (runoff_m3: after the small lakes, which work without routing too - runoff is before them)
     if not on["includeRouting"]:
-        df["Q_m3"] = (z("runoff_m3") if "runoff_m3" in df.columns else z("runoff")) + z("glacier") + z("returnFlow")
+        # runoff_m3 already has the glacier water (runoff_concentration.py)
+        df["Q_m3"] = (z("runoff_m3") if "runoff_m3" in df.columns else z("runoff") + z("glacier")) + z("returnFlow")
     if on["includeWaterDemand"] and not opts.get("limitAbstraction", False):
         df["fossil"] = z("unmetDemand")
     if on["includeWaterDemand"] and not modflow:
@@ -405,7 +408,8 @@ def balance(csv_file, station=None, threshold=1e-3, start_date=None, end_date=No
         add = {"Total": dict(Out=[("Wastewater evaporation", "wwtEvap"), ("Wastewater exported", "wwtSewerExported")],
                              S=[("Wastewater in treatment", "wwtInTreatment")]),
                "Soil (+interception, pond)": dict(Out=[("Urban runoff to the sewer", "wwtUrbanLeakage")]),
-               "Water demand": dict(Out=[("Collected to the sewer", "wwtSewerCollectedBySoruce")]),
+               "Water demand": dict(In=[("Overflow + treated from the plants", "wwtOverflowOut")],
+                                     Out=[("Collected to the sewer", "wwtSewerCollectedBySoruce")]),
                "Non-irrigation use": dict(Out=[("Collected to the sewer", "wwtSewerCollectedBySoruce")]),
                # reuse: part of the abstraction at the outlet (lakeResAbstOutlet, since 2026-10-16), else the users'
                "Lakes/reservoirs": dict(In=[("Treated wastewater", "wwtSentToRes")],
@@ -494,6 +498,10 @@ def balance(csv_file, station=None, threshold=1e-3, start_date=None, end_date=No
         rows.append(["Water use: source x sector", "composition", withdrawal, sum(use.values()), 0., withdrawal - sum(use.values()),
                      ", ".join(sorted({src for src, _ in use})) + " x " + ", ".join(SECTORS)])
 
+    if missing:
+        rows.append(["Missing values in the csv: " + ", ".join(missing[:5]) + (f" and {len(missing) - 5} more" if len(missing) > 5 else ""),
+                     "missing values", np.nan, np.nan, np.nan, np.nan, ", ".join(missing)])
+
     summary = pd.DataFrame(rows, columns=["circle", "kind", "In mm", "Out mm", "dS mm", "balance error mm", "terms"])
     summary.insert(6, "In mm/yr", summary["In mm"] / nyears)
     with np.errstate(divide="ignore", invalid="ignore"):
@@ -504,10 +512,9 @@ def balance(csv_file, station=None, threshold=1e-3, start_date=None, end_date=No
                           columns=["circle", "kind", "why not in the 1st list", "info"])
     summary = summary[~nobal].reset_index(drop=True)
     summary.insert(8, "error mm/yr", summary["balance error mm"] / nyears)
-    # passed: |error / In| <= threshold (error / In is nan only for In = 0 and error = 0)
+    # passed: |error / In| <= threshold or error = 0 (In = 0 and error = 0: error / In is nan), nan as error is not passed
     # or the absolute error for one year |error mm/yr| <= abs_threshold
-    rel = summary["error / In"]
-    passed = ~(rel.abs() > threshold)
+    passed = (summary["error / In"].abs() <= threshold) | (summary["balance error mm"] == 0)
     if abs_threshold is not None:
         passed = passed | (summary["error mm/yr"].abs() <= abs_threshold)
     summary.insert(9, "passed", passed)

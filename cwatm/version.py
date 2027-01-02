@@ -52,7 +52,8 @@ def _git(*args):
     if exe is None:
         return None
     try:
-        r = subprocess.run([exe, *args], cwd=REPO, capture_output=True, text=True, timeout=20)
+        # git writes UTF-8; the default of Windows (cp1252) stops at characters like a superscript minus
+        r = subprocess.run([exe, *args], cwd=REPO, capture_output=True, encoding="utf-8", errors="replace", timeout=20)
     except (OSError, subprocess.SubprocessError):
         return None
     return r.stdout.strip() if r.returncode == 0 else None

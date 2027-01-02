@@ -170,7 +170,8 @@ class ModFlowSimulation:
         self.basin = basin
         self.wellsloc = pumpingloc if setpumpings else None
         # steady state (run_only_steady_state): own folder wd_steady, one steady stress period of perlen days
-        self.working_directory = os.path.join(folder, 'wd_steady' if steady else 'wd')
+        # absolute: the MODFLOW library changes into this folder, a relative path would be used twice
+        self.working_directory = os.path.abspath(os.path.join(folder, 'wd_steady' if steady else 'wd'))
         make_directory(self.working_directory)
         self.verbose = verbose
         # the initial head is not in the files (set through the BMI pointer in load_bmi)
@@ -242,8 +243,9 @@ class ModFlowSimulation:
         celltype = 1 if confined is None else mf6_array('icelltype', mf6_constant(
             (np.asarray(confined) > 0).astype(np.int32)), binary, shape, np.int32)
 
-        flopy.mf6.ModflowGwfdis(gwf, nlay=nlay, nrow=self.nrow, ncol=self.ncol, delr=self.rowsize,
-                                delc=self.colsize, top=mf6_array('top', top, binary, shape[1:]),
+        # MODFLOW: delr = cell width along a row (column width), delc = cell height along a column (row height)
+        flopy.mf6.ModflowGwfdis(gwf, nlay=nlay, nrow=self.nrow, ncol=self.ncol, delr=self.colsize,
+                                delc=self.rowsize, top=mf6_array('top', top, binary, shape[1:]),
                                 botm=mf6_array('botm', bottom, binary, shape),
                                 idomain=mf6_array('idomain', all_layers(self.basin), binary, shape, np.int32),
                                 nogrb=True)

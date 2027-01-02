@@ -30,7 +30,7 @@ authors:
     affiliation: "International Institute for Applied Systems Analysis (IIASA)"
   - given-names: Jens
     family-names: "de Bruijn"
-	affiliation: "VRIJE Universiteit Amsterdam"
+    affiliation: "VRIJE Universiteit Amsterdam"
   - given-names: Dor
     family-names: Fridman
     affiliation: "International Institute for Applied Systems Analysis (IIASA)"
@@ -45,13 +45,13 @@ authors:
     affiliation: "Bureau de Recherches Géologiques et Minières: Orléans, France"
   - given-names: Silvia
     family-names: Artuso
-    affiliation: "International Institute for Applied Systems Analysis (IIASA)"	
+    affiliation: "International Institute for Applied Systems Analysis (IIASA)"
   - given-names: Carla
     family-names: Catania
-    affiliation: "International Institute for Applied Systems Analysis (IIASA)"	
+    affiliation: "International Institute for Applied Systems Analysis (IIASA)"
   - given-names: Taher
     family-names: Kahil
-    affiliation: "International Institute for Applied Systems Analysis (IIASA)"	
+    affiliation: "International Institute for Applied Systems Analysis (IIASA)"
 
 preferred-citation:
   type: article
